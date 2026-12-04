@@ -1,8 +1,8 @@
 { lib, home-manager, plasma-manager, kwin-xmonad-lite, codexbar-plasma-nix, llm-agents, artcraft-launcher, self }:
 let
   # Zentral gepinnte stateVersion (system + home). Home Manager folgt via
-  # osConfig.system.stateVersion. Letzte stable war 26.05 (mkHost-Default unten).
-  stateVersion = "26.11";
+  # osConfig.system.stateVersion. Letzte stable war 26.11 (mkHost-Default unten).
+  stateVersion = "27.05";
   commonModules = [
     { nixpkgs.overlays = [
         codexbar-plasma-nix.overlays.default
@@ -42,7 +42,7 @@ let
   ];
 in
 {
-  mkHost = { hostModule, hostStateVersion ? "26.05", features, extraModules ? [] }:
+  mkHost = { hostModule, hostStateVersion ? "26.11", features, extraModules ? [] }:
     lib.nixosSystem {
       modules = [
         { system.stateVersion = stateVersion;

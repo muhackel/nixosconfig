@@ -63,11 +63,15 @@ Sind im Flake gespeichert — bewusst akzeptiert, da kein System ein Passwort l�
 
 ### stateVersion
 
-Zentral gepinnt auf `26.11` — let-Variable `stateVersion` in `lib/default.nix`, gesetzt
+Zentral gepinnt auf `27.05` — let-Variable `stateVersion` in `lib/default.nix`, gesetzt
 an `system.stateVersion`. `home.stateVersion` folgt automatisch via
 `osConfig.system.stateVersion` (nicht mehr hart in `home.nix`). Der mkHost-Parameter
-`hostStateVersion ? "26.05"` bleibt als Override-Fallback (letzte stable) erhalten, wird
+`hostStateVersion ? "26.11"` bleibt als Override-Fallback (letzte stable) erhalten, wird
 aktuell aber von keinem Host genutzt.
+
+Der Wechsel 26.11 → 27.05 (2026-12-04) ist verifiziert folgenlos: drvPath von
+`system.build.toplevel` für SPIELKISTE, HAL9000 und BFG9000 bit-identisch vorher/nachher
+(nixpkgs-Lock `c555305`, Release 27.05).
 
 Der Wechsel 26.05 → 26.11 ist verifiziert folgenlos (drvPath-Vergleich): SPIELKISTE/HAL9000
 bit-identisch, BFG9000 verliert nur den ZFS-`forceImportRoot` (Default `true` → `false`) —
