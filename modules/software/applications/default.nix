@@ -69,7 +69,7 @@ let
     mesa-demos
     nvd
     htop
-    nvtopPackages.full
+    nvtop
     oh-my-posh
     i7z
     killall
