@@ -9,11 +9,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1796837848,
-        "narHash": "sha256-tbSLkPUfbijcwk23FRRjrQXw9TMfyovolvpPepsfHLk=",
+        "lastModified": 1797010528,
+        "narHash": "sha256-7sBuYObJ/Lz2Isg+bxP4+GJtby3QtHA+CvB4Fh/yEKI=",
         "owner": "storytold",
         "repo": "craft-launcher",
-        "rev": "0d3803fe5ab55e6e173e41712cda775cf4842ea3",
+        "rev": "e1af2beba9cf9876c1bb05ad9005535fd2c63497",
         "type": "github"
       },
       "original": {
@@ -219,11 +219,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1796839540,
-        "narHash": "sha256-thYTckbrm7USxIqYNWxXSBoXH/KefAvQXmVGHuI58No=",
+        "lastModified": 1796993132,
+        "narHash": "sha256-Y/M9Gz/HSZfmsW3wlGARfJe+W9x+XY3osBjzOyGcAtw=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "b549c2deeefef3dd6faac525a1acdce57b5c93d4",
+        "rev": "2bc8d3a15ef31587a65e7e3804a087eac103b169",
         "type": "github"
       },
       "original": {
@@ -250,11 +250,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1796541329,
-        "narHash": "sha256-JrxHJS0a3/yfWFvNxtZHtzHxy4xkAbDoJtRHNwe8sEE=",
-        "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
+        "lastModified": 1796840808,
+        "narHash": "sha256-/BtPGTioJrhfoKmAmXocXl74Wx/yhWGm0HCiJ/Fvmmk=",
+        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1137158.f13cc2263db2/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1139489.a349d4b3ce42/nixexprs.tar.zst"
       },
       "original": {
         "id": "nixpkgs",
