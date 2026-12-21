@@ -4,6 +4,7 @@ let
 in
 {
   imports = [
+    ./flatpak.nix
     ./kwin-xmonad-lite.nix
     ./steam.nix
   ];

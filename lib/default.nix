@@ -1,4 +1,4 @@
-{ lib, home-manager, plasma-manager, kwin-xmonad-lite, codexbar-plasma-nix, llm-agents, artcraft-launcher, self }:
+{ lib, home-manager, plasma-manager, kwin-xmonad-lite, codexbar-plasma-nix, llm-agents, nix-flatpak, self }:
 let
   # Zentral gepinnte stateVersion (system + home). Home Manager folgt via
   # osConfig.system.stateVersion. Letzte stable war 26.11 (mkHost-Default unten).
@@ -9,8 +9,6 @@ let
         # pkgs.llm-agents.<name> aus den fertigen Paketen des Flakes, nicht über
         # overlays.shared-nixpkgs — sonst gäbe es nur bei gleichem nixpkgs-Pin Cache-Treffer.
         (final: prev: { llm-agents = llm-agents.packages.${prev.stdenv.hostPlatform.system}; })
-        # Upstream-Flake liefert kein Overlay, nur packages.<system>.default.
-        (final: prev: { artcraft-launcher = artcraft-launcher.packages.${prev.stdenv.hostPlatform.system}.default; })
       ];
     }
     "${self}/modules/options.nix"
@@ -34,9 +32,13 @@ let
       # Auswertung), und Nix 2.34 kennt ihn gar nicht mehr als Flake-Output.
       # Beide Module bleiben ohne Wirkung, solange nichts sie einschaltet —
       # kwin-xmonad-lite hängt an local.features.kwinXmonadLite.
+      # nix-flatpak exportiert nur `homeManagerModules` (schlichtes Attrset, kein
+      # Deprecation-Wrapper). Sein enable-Default folgt osConfig.services.flatpak.enable
+      # und wäre damit überall an; modules/user/muhackel/flatpak.nix setzt es explizit.
       home-manager.sharedModules = [
         plasma-manager.homeModules.plasma-manager
         kwin-xmonad-lite.homeModules.default
+        nix-flatpak.homeManagerModules.nix-flatpak
       ];
     }
   ];

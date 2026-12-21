@@ -370,34 +370,60 @@ Der Aktivierungsschritt `claudeJsonSymlink` (`~/.claude.json` → `~/.claude/cla
 liegt in `modules/user/muhackel/default.nix`, weil er den User betrifft, läuft aber nur
 unter `local.features.ai`.
 
-### ArtCraft Launcher (`artcraft-launcher`) — vorbereitet, auskommentiert
+### ArtCraft Launcher als User-Flatpak (`artcraft`)
 
-Die ArtCraft-Apps (PhotoCraft, GridCraft, …) gibt es nur als einzelne `.flatpak`-Dateien
-in GitHub-Releases, ohne Flatpak-Repo und ohne `--repo-url`. Ein Remote für Discover
-existiert also nicht. Stattdessen soll der ArtCraft Launcher ins System, der die Apps
-selbst installiert und aktualisiert.
+Feature-Flag in `commonFeatures`, Home-Manager-Modul `modules/user/muhackel/flatpak.nix`.
+Der Launcher kommt aus dem offiziellen Flatpak-Remote von ArtCraft, nicht aus nixpkgs und
+nicht als Nix-Paket:
 
-Eingebunden wie `llm-agents`: Flake-Input `artcraft-launcher`
-(`github:storytold/craft-launcher`), ein Overlay in `lib/default.nix` legt
-`packages.<system>.default` als `pkgs.artcraft-launcher` ab (Upstream liefert kein Overlay).
-In `apppkgs` steht das Paket **auskommentiert**, weil der Upstream-Build (Stand `b827fed`,
-2026-10-29) scheitert. Solange es auskommentiert ist, bleiben die drvPaths aller drei
-Hosts bit-identisch zum Stand ohne Input (geprüft).
+| Stelle | Aufgabe |
+|--------|---------|
+| `flake.nix` | Input `nix-flatpak` (`github:gmodena/nix-flatpak/v0.8.0`, ohne eigene Inputs) |
+| `lib/default.nix` | `nix-flatpak.homeManagerModules.nix-flatpak` in `home-manager.sharedModules` |
+| `modules/user/muhackel/flatpak.nix` | Remote `artcraft-oci`, Paket `ai.storyteller.artcraft-launcher`, wöchentlicher Update-Timer |
 
-| nixpkgs | Abbruch |
-|---------|---------|
-| Upstream-Pin (2026-10-10) | Vendoring: `crates/menu/Cargo.toml` aus `craft-libs` `92d392c` setzt `default-features = false` auf eine Workspace-Dependency, Cargo bricht ab. Upstream in `craft-libs` `e11f9d9` behoben, der Launcher pinnt aber noch `92d392c`. |
-| System (`follows`) | Vendoring läuft durch. `cargo build --offline` scheitert an `[patch.crates-io]`: `egui_demo_lib`, `egui_inspection`, `egui_system_font_provider` stehen im Lock nur als `[[patch.unused]]`, `importCargoLock` vendort sie nicht. |
+**Das Remote.** `https://getartcraft.com/artcraft-oci.flatpakrepo` zeigt auf
+`oci+https://getartcraft.com`, einen Flatpak-OCI-Index über die Images auf ghcr.io. Er ist
+GPG-signiert (`GPGKey` plus `SignatureLookaside=https://getartcraft.com/oci-signatures`) und
+listet den Launcher sowie alle *Craft-Apps auf dem Tag `stable-<arch>`. Der Launcher erkennt
+genau dieses Remote (`is_artcraft_remote` in `crates/native/src/packages.rs`) und installiert
+die Apps darüber per `flatpak-spawn --host` als Host-Flatpaks. Die `.flatpak`-Bundles in den
+GitHub-Releases enthalten kein `--repo-url` und bekämen über Flatpak nie Updates. Deshalb
+ist das Remote der Weg und nicht das Bundle.
 
-Deshalb `inputs.nixpkgs.follows = "nixpkgs"`; zusätzlich folgt das nixpkgs von
-`rust-overlay` dem System (dort nur für die devShell genutzt, sonst ein nixpkgs-Knoten von
-2025-04 im Lock).
+Am 2026-12-21 in einem isolierten `FLATPAK_USER_DIR` mit Flatpak 1.18.6 geprüft: `remote-add`
+übernimmt `gpg-verify=true` und `xa.signature-lookaside`, die Installation des Launchers
+(0.21.0) läuft mit Signaturprüfung durch, `flatpak update` funktioniert. Nur
+`flatpak remote-info` bricht mit HTTP 401 von ghcr.io ab, Installation und Update betrifft das
+nicht.
 
-**Aktivieren:** `nix flake update artcraft-launcher`, dann
-`nix build .#nixosConfigurations.<host>.pkgs.artcraft-launcher`. Baut das durch,
-Zeile in `apppkgs` einkommentieren. Offener Punkt danach: Upstream installiert nur
-`bin/artcraft-launcher`, die vorhandene `packaging/linux/ai.storyteller.artcraft-launcher.desktop`
-samt Icon landet nicht im Paket — kein Menüeintrag.
+**User-Installation.** Alles landet unter `~/.local/share/flatpak`, die System-Flatpaks
+(`flatpak-repo.service` in `modules/software/applications/default.nix`) bleiben unberührt. Die
+Runtime `org.freedesktop.Platform` kommt aus dem User-Remote `flathub`, das nix-flatpak per
+Default anlegt (deshalb `lib.mkOptionDefault` bei `remotes`). `uninstallUnmanaged` bleibt aus:
+Die Apps, die der Launcher installiert, und alles von Hand Installierte fasst nix-flatpak nicht
+an.
+
+**`enable` explizit setzen.** Der Default von `services.flatpak.enable` im HM-Modul folgt
+`osConfig.services.flatpak.enable`, und das ist auf allen Hosts `true`. Ohne die explizite
+Bindung an `local.features.artcraft` liefe nix-flatpak auf jedem Host mit, auch bei
+abgeschaltetem Flag.
+
+**Updates.** `update.auto` legt `flatpak-managed-install-timer.timer` (User, wöchentlich) an.
+Der Timer läuft `flatpak install --or-update` nur für die deklarierten Pakete. Die *Craft-Apps
+aktualisiert der Launcher selbst, Discover zeigt Updates aus dem User-Remote ebenfalls an.
+Installiert wird beim HM-Aktivieren über `flatpak-managed-install.service`, der Dienst braucht
+Netz.
+
+**Abschalten.** Steht das Flag auf `false`, ist das ganze Modul aus, und nix-flatpak räumt
+nichts ab. Remote und Launcher bleiben installiert, bis man sie mit `flatpak --user uninstall`
+und `flatpak --user remote-delete artcraft-oci` entfernt. Ein Entfernen nur aus
+`packages` bei weiterhin gesetztem Flag deinstalliert dagegen sauber.
+
+**Frühere Nix-Paket-Variante entfallen (2026-12-21).** Vorher stand der Flake-Input
+`artcraft-launcher` (`github:storytold/craft-launcher`) samt Overlay im Lock, das Paket in
+`apppkgs` war auskommentiert, weil der Upstream-Build scheiterte (Vendoring von `craft-libs`
+bzw. `[patch.unused]` bei `importCargoLock`). Input, Overlay und Zeile sind entfernt.
 
 ### Overlays
 

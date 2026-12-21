@@ -36,7 +36,7 @@ nixosconfig/
 | kwin-xmonad-lite | `muhackel/kwin-xmonad-lite` | KWin-Layout-Controller (follows nixpkgs, home-manager, plasma-manager) |
 | codexbar-plasma-nix | `github:muhackel/codexbar-plasma-nix` | Plasma-6-Widget und Laufzeitabhängigkeiten via `overlays.default` |
 | llm-agents | `github:numtide/llm-agents.nix` | KI-Agents mit täglichen Updates (bewusst ohne follows, Cache-Treffer) |
-| artcraft-launcher | `github:storytold/craft-launcher` | ArtCraft Launcher (follows nixpkgs), vorbereitet, Paket noch auskommentiert |
+| nix-flatpak | `gmodena/nix-flatpak` v0.8.0 | Deklarative User-Flatpaks im Home Manager (ohne eigene Inputs) |
 
 ## Hosts
 
@@ -67,6 +67,7 @@ Features werden in `modules/options.nix` deklariert und in `flake.nix` pro Host 
 | plasmaManager | plasma-manager verwaltet die Plasma-Konfiguration | ✗ | ✓ | ✗ |
 | kwinXmonadLite | KWin-Layout-Controller im XMonad-Stil (braucht `plasmaManager`) | ✗ | ✓ | ✗ |
 | winboat | Winboat-Tools | ✓ | ✓ | ✓ |
+| artcraft | ArtCraft Launcher als User-Flatpak aus dem offiziellen OCI-Remote (Home Manager) | ✓ | ✓ | ✓ |
 | xmonad | Xmonad X11 Desktop | ✗ | ✗ | ✗ |
 | vmwareHost | VMware Host | ✗ | ✗ | ✗ |
 
