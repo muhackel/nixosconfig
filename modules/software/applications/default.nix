@@ -167,10 +167,6 @@ in
     enable = true;
   };
 
-  services.emacs = {
-    enable = true;
-    package = pkgs.emacs-gtk;
-  };
   # disable syncthing ... switch to homemanager config
   #services.syncthing = {
   #    enable = true;

@@ -71,6 +71,14 @@ Features werden in `modules/options.nix` deklariert und in `flake.nix` pro Host 
 | xmonad | Xmonad X11 Desktop | ✗ | ✗ | ✗ |
 | vmwareHost | VMware Host | ✗ | ✗ | ✗ |
 
+### Emacs (alle Hosts, ohne Flag)
+
+Konfiguration und Pakete kommen aus Home Manager (`modules/user/muhackel/emacs.nix`,
+`modules/user/muhackel/emacs/init.el`). Der Daemon startet mit der grafischen Anmeldung,
+`emacs` und der Menüeintrag öffnen einen Frame am laufenden Daemon. `emacs -nw` öffnet ihn im
+Terminal, Optionen wie `-Q` oder `--batch` starten eine eigenständige Instanz. Nach Änderungen
+an der Konfiguration: `systemctl --user restart emacs`.
+
 ### Deklarative Plasma-Konfiguration (`plasmaManager`)
 
 Schaltet `programs.plasma.enable`: plasma-manager schreibt die Plasma-Konfiguration.

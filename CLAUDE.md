@@ -370,6 +370,42 @@ Der Aktivierungsschritt `claudeJsonSymlink` (`~/.claude.json` → `~/.claude/cla
 liegt in `modules/user/muhackel/default.nix`, weil er den User betrifft, läuft aber nur
 unter `local.features.ai`.
 
+### Emacs über Home Manager (Daemon plus `emacs` als Client)
+
+Gilt ohne Feature-Flag für alle Hosts. Das Modul `modules/user/muhackel/emacs.nix` ersetzt
+das frühere NixOS-`services.emacs`. Die Konfiguration stammt aus der `~/.emacs` von HAL9000
+(Stand 2024-08-08), Theme `abyss`.
+
+| Stelle | Aufgabe |
+|--------|---------|
+| `emacs.nix` | `programs.emacs` (`emacs-gtk` plus Pakete aus nixpkgs), `services.emacs`, Wrapper `emacs` |
+| `emacs/init.el` | Konfiguration, landet als `~/.emacs` |
+| `emacs/early-init.el` | setzt `package-user-dir` auf `~/.emacs.d/elpa-local` |
+| `emacs/lisp/` | Cisco-/IOS-Modi, als `trivialBuild` gebaut |
+
+**Der Daemon hängt an `graphical-session.target`.** Am `default.target` startet er wegen
+`linger` schon beim Boot, ohne `DISPLAY` und `XAUTHORITY` der späteren Sitzung (so gemessen
+am alten Dienst auf SPIELKISTE). Beim Abmelden endet er mit der Sitzung.
+`X-RestartIfChanged=false` kommt aus dem HM-Modul: Ein `switch` startet den laufenden Daemon
+nicht neu, Änderungen greifen nach `systemctl --user restart emacs` oder neuer Anmeldung.
+
+**`emacs` ist ein Wrapper um `emacsclient`** und verdeckt per `lib.hiPrio` das Original. Der
+Menüeintrag „Emacs“ ruft `emacs %F` über den PATH auf und landet ebenfalls dort. `-nw` öffnet
+einen Terminal-Frame, jede andere Option (`--batch`, `-Q`, …) startet eine echte Instanz. In
+einer grafischen Sitzung startet der Wrapper den Dienst bei Bedarf. Ohne Display (SSH) startet
+er ihn bewusst nicht, weil dem Daemon sonst die Sitzungsumgebung fehlt. Dort läuft ohne Daemon
+eine eigenständige Instanz.
+
+**`~/.emacs` statt `init.el`:** Emacs bevorzugt `~/.emacs`, eine Altdatei würde `init.el`
+verdecken. `force = true` überschreibt sie. Customize schreibt nach `~/.emacs.d/custom.el`.
+
+**Altes `~/.emacs.d/elpa` bleibt liegen, wird aber ignoriert.** package.el aktiviert sonst die
+jeweils neuere Version und zieht damit alte MELPA-Stände den Nix-Paketen vor.
+
+Nicht übernommen: `paradox` und die Paketarchive (Pakete kommen aus Nix), das GitHub-Token und
+das rcirc-Passwort (das Repo ist öffentlich), `docker-compose-mode`, `arc-dark-theme` und
+`alpha` (fehlen in nixpkgs, Compose-Dateien öffnet `yaml-mode`).
+
 ### ArtCraft Launcher als User-Flatpak (`artcraft`)
 
 Feature-Flag in `commonFeatures`, Home-Manager-Modul `modules/user/muhackel/flatpak.nix`.
