@@ -3,6 +3,7 @@
 let
   usedOverlays = [
     (import overlays/proxmark3)           # HF_COLIN-Firmware mit BlueShark/BTADDON
+    (import overlays/python-metadata-fixes) # Backport: hid-parser (Solaar), npm-lockfile-fix (drawio), ranger
   ];
   usedPermittedInsecurePackages = [
       "ventoy-1.1.18"

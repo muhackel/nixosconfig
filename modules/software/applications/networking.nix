@@ -58,6 +58,8 @@ lib.mkIf config.local.features.networking
     dynamips.enable = false;
     ubridge.enable = true;
     vpcs.enable = true;
+    # Ohne Anmeldung und mit docker-Gruppe, deshalb nicht im Netz erreichbar
+    settings.Server.host = "127.0.0.1";
   };
 
   services.iperf3 = {
