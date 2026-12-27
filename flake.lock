@@ -292,7 +292,8 @@
         "llm-agents": "llm-agents",
         "nix-flatpak": "nix-flatpak",
         "nixpkgs": "nixpkgs_2",
-        "plasma-manager": "plasma-manager"
+        "plasma-manager": "plasma-manager",
+        "tether": "tether"
       }
     },
     "rust-overlay": {
@@ -328,6 +329,27 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
+        "type": "github"
+      }
+    },
+    "tether": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798069291,
+        "narHash": "sha256-D1gmOfVS0NDNDn0G/aAVfqdzXHSEeh1dzhtwSMgLbE0=",
+        "owner": "zackb",
+        "repo": "tether",
+        "rev": "a2a488811aa52a9713e0e7795b857fb9c0693a0d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "zackb",
+        "ref": "v0.3.12",
+        "repo": "tether",
         "type": "github"
       }
     }

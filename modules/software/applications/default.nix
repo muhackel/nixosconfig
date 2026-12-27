@@ -106,6 +106,7 @@ in
 {
   imports = [
     ./ai.nix
+    ./apple.nix
     ./hamradio.nix
     ./networking.nix
     ./nfc.nix
