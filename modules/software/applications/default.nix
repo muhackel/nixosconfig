@@ -22,8 +22,6 @@ let
     inkscape
     # BROKEN CMAKE rclone-browser
     libreoffice-stable
-    librecad
-    qcad
     qdirstat
     drawio
     github-desktop
@@ -162,9 +160,6 @@ in
     plugins = with pkgs.obs-studio-plugins; [ 
       obs-backgroundremoval 
     ];
-  };
-  programs.noisetorch = {
-    enable = true;
   };
 
   # disable syncthing ... switch to homemanager config

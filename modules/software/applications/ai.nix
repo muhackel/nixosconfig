@@ -50,7 +50,7 @@ let
     # mermaid-cli zu viel abhängigkeiten
     plantuml
     pandoc
-    tesseract
+    (tesseract.override { enableLanguages = [ "deu" "eng" ]; })
     # Sonstiges
     tmux
     dpkg
