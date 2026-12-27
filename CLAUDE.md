@@ -469,6 +469,7 @@ Zweck importiert:
 | Overlay | Zweck |
 |---------|-------|
 | `proxmark3` | Gewünschte HF_COLIN-Firmware mit BlueShark/BTADDON für das „Knopf“-Script |
+| `python-metadata-fixes` | Backport der Build-Fixes für `hid-parser` (Solaar), `npm-lockfile-fix` (drawio) und `ranger` aus NixOS/nixpkgs [#607160](https://github.com/NixOS/nixpkgs/pull/607160), [#607248](https://github.com/NixOS/nixpkgs/pull/607248), [#607165](https://github.com/NixOS/nixpkgs/pull/607165). Entfernen, sobald der Lock alle drei enthält (gemergt 2026-12-26); der `hid-parser`-Patch bricht dann den Build ab |
 
 Entfallen:
 

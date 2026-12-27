@@ -222,6 +222,7 @@ zieht keine neue Upstream-Version direkt.
 | Overlay | Beschreibung |
 |---------|-------------|
 | **proxmark3** | RFID/NFC-Tool (HF_COLIN-Firmware + Blueshark-Addon) |
+| **python-metadata-fixes** | Vorübergehender Backport der Build-Fixes für `hid-parser` (Solaar), `npm-lockfile-fix` (drawio) und `ranger` |
 
 Der bisherige PyQt5-Workaround ist durch einen SIP-Fix im gelockten nixpkgs ersetzt.
 Das unbenutzte Packet-Tracer-Overlay samt lokalem Debian-Archiv wurde entfernt.
