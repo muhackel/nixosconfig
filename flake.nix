@@ -56,6 +56,12 @@
     # Deklarative Flatpaks im Home Manager (User-Installation), aktuell nur für
     # den ArtCraft Launcher aus dem offiziellen OCI-Remote. Ohne eigene Inputs.
     nix-flatpak.url = "github:gmodena/nix-flatpak/v0.8.0";
+    # iPhone-Anbindung (Feature apple). nixpkgs hat nur das Paket, das NixOS-Modul
+    # liefert allein das Upstream-Flake.
+    tether = {
+      url = "github:zackb/tether/v0.3.12";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     lanzaboote = {
       url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -67,10 +73,10 @@
     # flake-utils.url = "github:numtide/flake-utils";  # for future use (multi-arch outputs etc.)
   };
 
-  outputs = { self, nixpkgs, home-manager, lanzaboote, plasma-manager, kwin-xmonad-lite, codexbar-plasma-nix, llm-agents, nix-flatpak, ... }:
+  outputs = { self, nixpkgs, home-manager, lanzaboote, plasma-manager, kwin-xmonad-lite, codexbar-plasma-nix, llm-agents, nix-flatpak, tether, ... }:
     let
       lib    = nixpkgs.lib;
-      myLib  = import ./lib { inherit lib home-manager plasma-manager kwin-xmonad-lite codexbar-plasma-nix llm-agents nix-flatpak self; };
+      myLib  = import ./lib { inherit lib home-manager plasma-manager kwin-xmonad-lite codexbar-plasma-nix llm-agents nix-flatpak tether self; };
 
       # ── Feature-Set für alle Desktop-Hosts ──
       commonFeatures = {
@@ -87,6 +93,7 @@
         libvirt    = true;
         sound      = true;
         artcraft   = true;
+        apple      = true;
         bootloaderResyncAfterGc = true;
       };
 

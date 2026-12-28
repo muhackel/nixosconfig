@@ -461,6 +461,39 @@ und `flatpak --user remote-delete artcraft-oci` entfernt. Ein Entfernen nur aus
 `apppkgs` war auskommentiert, weil der Upstream-Build scheiterte (Vendoring von `craft-libs`
 bzw. `[patch.unused]` bei `importCargoLock`). Input, Overlay und Zeile sind entfernt.
 
+### Apple-Anbindung (`apple`)
+
+Feature-Flag in `commonFeatures`, Modul `modules/software/applications/apple.nix`:
+
+| Baustein | Quelle | Aufgabe |
+|----------|--------|---------|
+| Tether | Flake-Input `tether` (`github:zackb/tether/v0.3.12`), Modul über `lib/default.nix` | Zwischenablage, Dateien, iMessage/SMS, Mitteilungen |
+| UxPlay | nixpkgs, nur Paket | AirPlay-Empfang, Start von Hand mit `uxplay` |
+| LibrePods | nixpkgs-Modul `programs.librepods` | AirPods, setcap-Wrapper für die Gruppe `librepods` |
+
+**Tether aus dem Upstream-Flake**, weil nixpkgs nur das Paket ohne Modul hat. Der Input ist auf
+ein Release-Tag gepinnt: Für ein Update das Tag in `flake.nix` ändern, `nix flake update` allein
+bewegt ihn nicht.
+
+**Bluetooth.** `bluetooth.enable` setzt `General.Experimental = true` (Bearer-API für die
+Mitteilungen, muss vor dem Koppeln aktiv sein) und über `tether-btclass@hci0.service` die Class of
+Device auf A/V Hands-Free. Ohne diese Klasse bietet iOS „Nachrichtenmitteilungen“ und „Kontakte
+synchronisieren“ nicht an. `Enable`/`Disable` in `modules/hardware/bluetooth` kollidieren damit
+nicht: BlueZ 5.87 kennt beide Schlüssel nicht und meldet `Unknown key` im Journal.
+
+**AirPods macht LibrePods.** Die Unterstützung in Tether ist ab Werk aus und bleibt es, sonst
+konkurrieren zwei Programme um denselben Kanal.
+
+**Avahi.** `wifi.enable` schaltet das Publishing ein (vorher auf allen Hosts aus), UxPlay braucht es
+ebenfalls. Der Hostname und seine Adressen werden dadurch in jedem verbundenen Netz angekündigt.
+
+**`tetherd` startet am `default.target`**, wegen `linger` also schon beim Boot. Das ist hier in
+Ordnung: Der Daemon findet eine später gestartete Wayland-Sitzung selbst (`docs/HEADLESS.md`).
+
+**Owly (AirDrop) bewusst weggelassen:** Bedingung war, dass es auch mit den Intel-WLAN-Chips der
+Notebooks sauber läuft. Laut Upstream ist der Intel 8265 nur über einen ungetesteten Workaround
+nutzbar, beim AX201 ist das WLAN währenddessen getrennt.
+
 ### Overlays
 
 Aktive lokale Overlays werden in `configuration.nix` (`usedOverlays`) mit Inline-Kommentar zum

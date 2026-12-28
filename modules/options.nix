@@ -21,6 +21,7 @@
     kwinXmonadLite = lib.mkEnableOption "kwin-xmonad-lite Layout-Controller (KWin-Skript)";
     sound = lib.mkEnableOption "PipeWire sound stack with DeepFilterNet noise suppression";
     artcraft = lib.mkEnableOption "ArtCraft Launcher als User-Flatpak aus dem offiziellen OCI-Remote";
+    apple = lib.mkEnableOption "iPhone-, AirPlay- und AirPods-Anbindung (Tether, UxPlay, LibrePods)";
     bootloaderResyncAfterGc = lib.mkEnableOption "Bootloader/ESP nach automatischem nix-gc neu synchronisieren";
   };
 

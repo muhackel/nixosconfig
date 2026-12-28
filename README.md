@@ -37,6 +37,7 @@ nixosconfig/
 | codexbar-plasma-nix | `github:muhackel/codexbar-plasma-nix` | Plasma-6-Widget und Laufzeitabhängigkeiten via `overlays.default` |
 | llm-agents | `github:numtide/llm-agents.nix` | KI-Agents mit täglichen Updates (bewusst ohne follows, Cache-Treffer) |
 | nix-flatpak | `gmodena/nix-flatpak` v0.8.0 | Deklarative User-Flatpaks im Home Manager (ohne eigene Inputs) |
+| tether | `zackb/tether` v0.3.12 | iPhone-Anbindung, Paket und NixOS-Modul (follows nixpkgs) |
 
 ## Hosts
 
@@ -68,6 +69,7 @@ Features werden in `modules/options.nix` deklariert und in `flake.nix` pro Host 
 | kwinXmonadLite | KWin-Layout-Controller im XMonad-Stil (braucht `plasmaManager`) | ✗ | ✓ | ✗ |
 | winboat | Winboat-Tools | ✓ | ✓ | ✓ |
 | artcraft | ArtCraft Launcher als User-Flatpak aus dem offiziellen OCI-Remote (Home Manager) | ✓ | ✓ | ✓ |
+| apple | iPhone (Tether), AirPlay-Empfang (UxPlay), AirPods (LibrePods) | ✓ | ✓ | ✓ |
 | xmonad | Xmonad X11 Desktop | ✗ | ✗ | ✗ |
 | vmwareHost | VMware Host | ✗ | ✗ | ✗ |
 

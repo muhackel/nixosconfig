@@ -1,4 +1,4 @@
-{ lib, home-manager, plasma-manager, kwin-xmonad-lite, codexbar-plasma-nix, llm-agents, nix-flatpak, self }:
+{ lib, home-manager, plasma-manager, kwin-xmonad-lite, codexbar-plasma-nix, llm-agents, nix-flatpak, tether, self }:
 let
   # Zentral gepinnte stateVersion (system + home). Home Manager folgt via
   # osConfig.system.stateVersion. Letzte stable war 26.11 (mkHost-Default unten).
@@ -21,6 +21,8 @@ let
     "${self}/modules/software/virtualisation"
     "${self}/modules/software/displaymanager"
     "${self}/modules/software/maintenance"
+    # Ohne Wirkung, solange local.features.apple aus ist
+    tether.nixosModules.default
     home-manager.nixosModules.home-manager
     {
       home-manager.useGlobalPkgs = true;
