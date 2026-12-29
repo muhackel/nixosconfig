@@ -3,7 +3,7 @@ let
   nerdfonts = with pkgs.nerd-fonts; [
     adwaita-mono
     hack
-    open-dyslexic
+    opendyslexic
     sauce-code-pro
     ubuntu
     ubuntu-mono
