@@ -97,6 +97,27 @@
         bootloaderResyncAfterGc = true;
       };
 
+      # ── Secure Boot über Lanzaboote ──
+      secureBoot = [
+        lanzaboote.nixosModules.lanzaboote
+        { boot.loader.systemd-boot.enable = lib.mkForce false;
+          boot.lanzaboote = {
+            enable    = true;
+            pkiBundle = "/var/lib/sbctl";
+          };
+        }
+      ];
+
+      # Schlüssel entstehen beim ersten Start und werden eingetragen, sobald die
+      # Firmware im Setup Mode ist. Microsoft-Schlüssel bleiben drin (Option-ROMs).
+      secureBootAutoKeys = secureBoot ++ [
+        { boot.lanzaboote = {
+            autoGenerateKeys.enable = true;
+            autoEnrollKeys.enable   = true;
+          };
+        }
+      ];
+
     in {
       nixosConfigurations = {
 
@@ -107,6 +128,7 @@
             plasmaManager   = true;
             kwinXmonadLite  = true;
           };
+          extraModules = secureBootAutoKeys;
         };
 
         SPIELKISTE = myLib.mkHost {
@@ -114,15 +136,7 @@
           features     = commonFeatures // {
             kmtVpnVm = true;
           };
-          extraModules = [
-            lanzaboote.nixosModules.lanzaboote
-            { boot.loader.systemd-boot.enable = lib.mkForce false;
-              boot.lanzaboote = {
-                enable    = true;
-                pkiBundle = "/var/lib/sbctl";
-              };
-            }
-          ];
+          extraModules = secureBoot;
         };
 
         BFG9000 = myLib.mkHost {

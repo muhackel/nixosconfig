@@ -14,7 +14,7 @@ Branches müssen erhalten bleiben wenn sie gemerged wurden "--no-ff"
 | Host | Rolle | Hardware | GPU | Besonderheiten |
 |------|-------|----------|-----|----------------|
 | **SPIELKISTE** | Hauptrechner / Gaming-PC | Framework Desktop | AMD (RDNA) | Lanzaboote Secure Boot, lokale KMT-VPN-VM |
-| **HAL9000** | Notebook | Lenovo ThinkPad 25 | Nvidia (Optimus) | CPU-Undervolting, NFC-Reader, Autorandr/EDID |
+| **HAL9000** | Notebook | Lenovo ThinkPad 25 | Nvidia (Optimus) | Lanzaboote Secure Boot, CPU-Undervolting, NFC-Reader, Autorandr/EDID |
 | **BFG9000** | Arbeitslaptop | Lenovo X1 Extreme G3 | Nvidia (Optimus, open) | 4K-Skalierung, Ferdium GPU-Workaround, kein Hamradio, lokale KMT-VPN-VM |
 | **datengrab** | Heimserver (WIP) | — | — | ZFS, Plex/Jellyfin/*arr, noch nicht in flake.nix |
 
@@ -493,6 +493,35 @@ Ordnung: Der Daemon findet eine später gestartete Wayland-Sitzung selbst (`docs
 **Owly (AirDrop) bewusst weggelassen:** Bedingung war, dass es auch mit den Intel-WLAN-Chips der
 Notebooks sauber läuft. Laut Upstream ist der Intel 8265 nur über einen ungetesteten Workaround
 nutzbar, beim AX201 ist das WLAN währenddessen getrennt.
+
+### Secure Boot über Lanzaboote (SPIELKISTE, HAL9000)
+
+`flake.nix` definiert zwei Modullisten für `extraModules`:
+
+| Liste | Host | Inhalt |
+|-------|------|--------|
+| `secureBoot` | SPIELKISTE | Lanzaboote statt systemd-boot, Schlüssel unter `/var/lib/sbctl` von Hand angelegt |
+| `secureBootAutoKeys` | HAL9000 | dazu `autoGenerateKeys` und `autoEnrollKeys` |
+
+Mit `secureBootAutoKeys` entstehen die Schlüssel beim ersten `switch` und liegen danach unter
+`/boot/loader/keys/auto`. systemd-boot trägt sie ein, sobald die Firmware im Setup Mode ist.
+Es zählt dabei herunter, ein Tastendruck bricht ab.
+
+**Setup Mode auf ThinkPads:** F1, Security → Secure Boot, „Enabled“, dann „Reset to Setup
+Mode“, F10. Nicht „Clear All Secure Boot Keys“, das löscht auch die Sperrliste (dbx).
+
+**`includeMicrosoftKeys` nie abschalten** (Default `true`). Auf ThinkPads ist Firmware wie das
+Option-ROM der GPU mit Microsoft-Schlüsseln signiert, ohne sie kann das Gerät unbrauchbar
+werden ([ArchWiki](https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot)).
+
+**HAL9000 nur noch mit Lanzaboote bauen.** Eine Generation aus einem Stand davor ist nicht
+signiert und startet bei aktivem Secure Boot nicht. Ausweg: Secure Boot im BIOS ausschalten.
+
+Beim ersten `switch` kann `fwupd-efi.service` scheitern, weil er vor
+`generate-sb-keys.service` signieren will. Ein Neustart des Dienstes genügt.
+
+Am 2026-12-31 auf HAL9000 geprüft: `bootctl status` meldet „Secure Boot: enabled (user)“,
+die Nvidia- und NFC-Module laden, die dbx blieb erhalten (`20260707`).
 
 ### Overlays
 
