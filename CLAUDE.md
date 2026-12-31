@@ -751,7 +751,9 @@ beendet. Der `gpu`-Block von GameMode ist aktiv, reicht allein aber nicht: `gpuc
 sofort. Gemessen ohne Last: P0 mit 1035 MHz statt P8 mit 300 MHz, 12 statt 5,5 W.
 
 **Kartennummern unter `/sys/class/drm`:** `simpledrm` belegt beim Booten `card0` und gibt sie wieder
-frei. Diskret ist die Nvidia `card1`, im Hybrid-Betrieb ist Intel `card1` und die Nvidia `card0`.
+frei. Diskret ist die Nvidia `card1`. Im Hybrid-Betrieb ist Intel `card1`, die Nvidia war auf dem alten
+System `card2` (damit lief GameMode) und bei den sechs Hybrid-Starts nach der Neuinstallation `card0`.
+Beim Zurückstellen `gpu_device` mit `ls -l /dev/dri/by-path` abgleichen.
 
 **Netzteil:** An 100 W USB-C drosselt der Embedded Controller im Profil „Leistung“ CPU und Intel-Grafik
 per PROCHOT (800 und 350 MHz). Mit dem großen Netzteil passiert das nicht.

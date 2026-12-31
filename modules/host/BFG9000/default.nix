@@ -65,7 +65,8 @@ in
       # Der Treiber vergisst nv_powermizer_mode sofort wieder, deshalb hält ihn nvidia-max-performance.service (siehe start/end)
       gpu = {
         apply_gpu_optimisations = "accept-responsibility";
-        gpu_device = 1; # Nvidia, solange im BIOS „Discrete Graphics“ steht. Hybrid: 0
+        #gpu_device = 2; # Hybrid
+        gpu_device = 1; # nur Nvidia
         nv_powermizer_mode = 1;
       };
       custom = {
