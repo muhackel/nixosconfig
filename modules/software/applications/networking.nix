@@ -16,7 +16,6 @@ let
     arp-scan
     ethtool
     ipcalc
-    netcat-gnu
     inetutils
     iputils
     iptraf-ng

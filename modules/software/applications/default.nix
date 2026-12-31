@@ -85,7 +85,6 @@ let
     yewtube
     ventoy-full
     testdisk
-    exfat
     exfatprogs
     witr # Why is this runneng?
     gh
@@ -118,9 +117,12 @@ in
   programs.nix-ld = {
     enable = true;
   };
-  programs.vscode = {
-    enable = true;
-  };
+  # Bewusst aus, VS Code kommt als pkgs.vscode aus apppkgs: Das Modul verpackt das Paket
+  # immer in vscode-with-extensions und setzt --extensions-dir auf den Store. Von Hand
+  # installierte Erweiterungen unter ~/.vscode/extensions würden damit nicht geladen.
+  #programs.vscode = {
+  #  enable = true;
+  #};
   programs.java = {
     enable = true;
   };
