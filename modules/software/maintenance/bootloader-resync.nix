@@ -6,8 +6,8 @@
 #
 # Lösung: nach erfolgreichem nix-gc.service den offiziellen installBootLoader-Schritt
 # des laufenden Systems erneut ausführen. Bootloader-agnostisch:
-#   - Lanzaboote (SPIELKISTE): lzbt install … signiert die UKIs neu und räumt die ESP.
-#   - systemd-boot (BFG9000):  systemd-boot-builder erzeugt die ESP-Einträge neu.
+#   - Lanzaboote (alle Desktop-Hosts): lzbt install … signiert die UKIs neu und räumt die ESP.
+#   - systemd-boot: systemd-boot-builder erzeugt die ESP-Einträge neu.
 let
   cfg = config.local.features;
 in

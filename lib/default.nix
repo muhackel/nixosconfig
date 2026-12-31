@@ -15,6 +15,7 @@ let
     "${self}/configuration.nix"
     "${self}/modules/user/muhackel"
     "${self}/modules/hardware/sound"
+    "${self}/modules/hardware/disk-unlock"
     "${self}/modules/software/fonts"
     "${self}/modules/software/localisation"
     "${self}/modules/software/applications"

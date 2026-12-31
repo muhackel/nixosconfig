@@ -63,7 +63,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     lanzaboote = {
-      url = "github:nix-community/lanzaboote/v1.2.0";
+      url = "https://flakehub.com/f/nix-community/lanzaboote/*";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # Deklaratives Plattenlayout, aktuell nur BFG9000
+    disko = {
+      url = "https://flakehub.com/f/nix-community/disko/*";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     #claude-desktop = {
@@ -73,7 +78,7 @@
     # flake-utils.url = "github:numtide/flake-utils";  # for future use (multi-arch outputs etc.)
   };
 
-  outputs = { self, nixpkgs, home-manager, lanzaboote, plasma-manager, kwin-xmonad-lite, codexbar-plasma-nix, llm-agents, nix-flatpak, tether, ... }:
+  outputs = { self, nixpkgs, home-manager, lanzaboote, disko, plasma-manager, kwin-xmonad-lite, codexbar-plasma-nix, llm-agents, nix-flatpak, tether, ... }:
     let
       lib    = nixpkgs.lib;
       myLib  = import ./lib { inherit lib home-manager plasma-manager kwin-xmonad-lite codexbar-plasma-nix llm-agents nix-flatpak tether self; };
@@ -147,11 +152,32 @@
             kmtVpnVm = true;
             thinkpadBattery = true;
           };
+          extraModules = secureBootAutoKeys ++ [
+            disko.nixosModules.disko
+            { local.diskUnlock = {
+                enable = true;
+                method = "tpm2-pin";
+              };
+            }
+          ];
         };
 
       };
 
+      # Neuinstallation vom Stick, siehe README
+      packages.x86_64-linux.autosetup =
+        nixpkgs.legacyPackages.x86_64-linux.callPackage ./packages/autosetup {
+          disko = disko.packages.x86_64-linux.disko;
+          flake = self;
+          hosts = lib.mapAttrs
+            (_: host: map (disk: disk.device) (lib.attrValues host.config.disko.devices.disk))
+            (lib.filterAttrs (_: host: host.options ? disko) self.nixosConfigurations);
+        };
+
       checks.x86_64-linux = {
+        autosetup = import ./tests/autosetup.nix {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        };
         secure-boot-tools = import ./tests/secure-boot-tools.nix {
           pkgs = nixpkgs.legacyPackages.x86_64-linux;
           inherit lanzaboote;
@@ -159,6 +185,11 @@
         HAL9000    = self.nixosConfigurations.HAL9000.config.system.build.toplevel;
         SPIELKISTE = self.nixosConfigurations.SPIELKISTE.config.system.build.toplevel;
         BFG9000    = self.nixosConfigurations.BFG9000.config.system.build.toplevel;
+
+        disk-unlock = import ./tests/disk-unlock.nix {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          inherit disko;
+        };
 
         kwinXmonadLite-disabled =
           let

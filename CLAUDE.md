@@ -15,7 +15,7 @@ Branches müssen erhalten bleiben wenn sie gemerged wurden "--no-ff"
 |------|-------|----------|-----|----------------|
 | **SPIELKISTE** | Hauptrechner / Gaming-PC | Framework Desktop | AMD (RDNA) | Lanzaboote Secure Boot, lokale KMT-VPN-VM |
 | **HAL9000** | Notebook | Lenovo ThinkPad 25 | Nvidia (Optimus) | Lanzaboote Secure Boot, CPU-Undervolting, NFC-Reader, Autorandr/EDID |
-| **BFG9000** | Arbeitslaptop | Lenovo X1 Extreme G3 | Nvidia (Optimus, open) | 4K-Skalierung, Ferdium GPU-Workaround, kein Hamradio, lokale KMT-VPN-VM |
+| **BFG9000** | Arbeitslaptop | Lenovo X1 Extreme G3 | Nvidia (Optimus, open) | Lanzaboote Secure Boot, LUKS mit TPM, 4K-Skalierung, Ferdium GPU-Workaround, kein Hamradio, lokale KMT-VPN-VM |
 | **datengrab** | Heimserver (WIP) | — | — | ZFS, Plex/Jellyfin/*arr, noch nicht in flake.nix |
 
 ## Architektur
@@ -494,14 +494,20 @@ Ordnung: Der Daemon findet eine später gestartete Wayland-Sitzung selbst (`docs
 Notebooks sauber läuft. Laut Upstream ist der Intel 8265 nur über einen ungetesteten Workaround
 nutzbar, beim AX201 ist das WLAN währenddessen getrennt.
 
-### Secure Boot über Lanzaboote (SPIELKISTE, HAL9000)
+### Lanzaboote und disko über FlakeHub
+
+Beide Inputs zeigen auf `https://flakehub.com/f/nix-community/<projekt>/*`. Damit holt
+`nix flake update` immer das neueste Release, nie den Entwicklungsstand. Bei Lanzaboote ist
+das Absicht, weil es den Bootloader von SPIELKISTE betrifft.
+
+### Secure Boot über Lanzaboote
 
 `flake.nix` definiert zwei Modullisten für `extraModules`:
 
 | Liste | Host | Inhalt |
 |-------|------|--------|
 | `secureBoot` | SPIELKISTE | Lanzaboote statt systemd-boot, Schlüssel unter `/var/lib/sbctl` von Hand angelegt |
-| `secureBootAutoKeys` | HAL9000 | dazu `autoGenerateKeys` und `autoEnrollKeys` |
+| `secureBootAutoKeys` | HAL9000, BFG9000 | dazu `autoGenerateKeys` und `autoEnrollKeys` |
 
 Mit `secureBootAutoKeys` entstehen die Schlüssel beim ersten `switch` und liegen danach unter
 `/boot/loader/keys/auto`. systemd-boot trägt sie ein, sobald die Firmware im Setup Mode ist.
@@ -675,27 +681,47 @@ bleibt Baloo an; bei vergleichbaren Symptomen dort zuerst `balooctl6 status` und
 `free -h`. Ein `systemctl --user restart pipewire …` kappt die Pulse-Verbindung laufender
 Steam-Spiele; die bauen sie nicht neu auf und bleiben stumm.
 
-### ZFS-ARC auf BFG9000 begrenzt (2 GiB, nur Metadaten)
+### Plattenlayout und Entsperren auf BFG9000 (LVM, LUKS2, ext4, TPM)
 
-`zroot` ist ein Stripe aus zwei NVMe-SSDs; ein großer Lesecache im RAM bringt dort nichts.
-Ohne Limit nimmt sich der ARC laut `zfs(4)` das Größere aus „RAM − 1 GiB“ und „5/8 des
-RAM“. Deshalb zwei Stellschrauben, die zusammengehören:
+Ersetzt seit der Neuinstallation den ZFS-Stripe. ZFS war auf dem Laptop zu langsam
+(vermutlich wegen `primarycache=metadata`, nicht gemessen), Btrfs schied als weiteres
+Copy-on-Write-Dateisystem aus.
 
-| Stelle | Wirkung |
+| Stelle | Aufgabe |
 |--------|---------|
-| `boot.kernelParams = [ "zfs.zfs_arc_max=2147483648" ]` in `modules/hardware/lenovo-x1extr-G3/default.nix` | Obergrenze 2 GiB, deklarativ |
-| `zfs set primarycache=metadata zroot` (einmalig, **Pool-Property**, nicht in der Flake) | ARC hält nur Metadaten, keine Nutzdaten; vererbt sich auf alle Datasets |
+| `modules/hardware/lenovo-x1extr-G3/disko.nix` | Layout: 2 GB ESP auf SSD 1, LVM gestript über beide SSDs, darauf ein LUKS2 mit ext4 |
+| `modules/hardware/lenovo-x1extr-G3/hibernate.nix` | 64 GB `/swapfile`, Standby geht nach einer Stunde in Hibernate |
+| `modules/hardware/disk-unlock/` | `local.diskUnlock` (alle Hosts, ab Werk aus) und der Befehl `disk-unlock-enroll` |
+| `flake.nix` | `secureBootAutoKeys`, das disko-Modul und die Entsperrmethode `tpm2-pin` |
+| `packages/autosetup/` | `nix run .#autosetup -- HOST`: Neuinstallation vom Stick |
+| `tests/disk-unlock.nix`, `tests/autosetup.nix` | VM-Tests (simuliertes TPM, Ablauf von autosetup), laufen in `nix flake check` mit |
 
-Der Kernel-Parameter ist bewusst kein `extraModprobeConfig`: `zfs_arc_max` lässt sich zur
-Laufzeit nicht auf `0` zurücksetzen und schrumpft nach unten nur unter Memory-Pressure —
-sauber greift der Wert nur beim Modulstart im initrd.
+**Fällt eine SSD aus, sind alle Daten weg.** Bewusst akzeptiert, Backup ist Pflicht.
 
-Die Pool-Property liegt im Pool selbst und überlebt jeden Rebuild, **nicht** aber eine
-Neuanlage des Pools. Bei Neuinstallation nachziehen; Kontrolle mit
-`zfs get -r primarycache zroot` (alle Datasets `inherited from zroot`).
+**Swap als Datei im LUKS**, damit es bei einem Container und einer Abfrage bleibt. Den
+Speicherort des Abbilds übergibt systemd dem initrd über die EFI-Variable
+`HibernateLocation`, `boot.resumeDevice` bleibt leer. Die Datei entsteht beim ersten Start
+per `dd`, der dauert deshalb länger.
 
-Folge: ZFS umgeht den Linux-Page-Cache, Dateiinhalte werden also gar nicht mehr im RAM
-gehalten. Wiederholte Reads gehen auf die NVMe — bewusst akzeptiert.
+**`local.diskUnlock.method`** kennt `passphrase`, `tpm2` und `tpm2-pin`. PIN und Passphrase
+stehen nie in der Flake (Repo öffentlich, Store für alle lokalen Nutzer lesbar). Nach der
+Installation und nach jedem Methodenwechsel einmal `sudo disk-unlock-enroll` ausführen,
+`--status` zeigt die Keyslots. Die Passphrase bleibt immer als Notzugang, ohne sie bricht der
+Befehl ab. Neue Secure-Boot-Schlüssel und Updates der Sperrliste (dbx) über `fwupdmgr` ändern
+PCR 7, ein BIOS-Update kann es ändern: mit Passphrase booten und den Befehl erneut ausführen.
+
+**`tpm2-measure-pcr=yes` nicht entfernen.** Ohne die Option übernimmt das
+libcryptsetup-Plugin, und das fragt nach einer falschen PIN endlos weiter. So wechselt
+systemd nach fünf Versuchen zur Passphrase (Quelltext von systemd 262.2 und VM-Test).
+
+**Einhängepunkt USB-Stick:** Ein FIDO2-Stick braucht einen weiteren Wert in `method`, die
+crypttab-Option `fido2-device=auto` und einen Eintrag in `enrollArgs`.
+
+**Neuinstallation:** Ablauf im README („Host vom Stick neu installieren“). `packages/autosetup`
+kennt jeden Host mit disko-Layout automatisch, die Zielplatten kommen aus
+`disko.devices.disk`. Weil diese über `by-id` benannt sind, bricht das Skript auf der falschen
+Maschine ab. Die Schlüssel für Secure Boot erzeugt der erste Start, eingetragen werden sie
+beim zweiten. Erst danach darf `disk-unlock-enroll` laufen, sonst passt PCR 7 nicht.
 
 ### Auto-ESP-Resync nach GC (`bootloaderResyncAfterGc`) — UNTESTED
 
