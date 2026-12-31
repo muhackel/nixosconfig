@@ -26,13 +26,15 @@
     settings = {
       general = {
         renice = 10;
-        igpu_desiredgov = "performance";
+        #igpu_desiredgov = "performance"; # Hybrid
+        igpu_power_threshold = -1;
       };
-      gpu = {
-        apply_gpu_optimisations = "accept-responsibility";
-        gpu_device = 2;
-        nv_powermizer_mode = 1;
-      };
+      # GPU-Teil läuft nicht: gpu_device zeigt ins Leere, nvidia-settings fehlt im Dienst
+      #gpu = {
+      #  apply_gpu_optimisations = "accept-responsibility";
+      #  gpu_device = 2;
+      #  nv_powermizer_mode = 1;
+      #};
       custom = {
         start = "${pkgs.libnotify}/bin/notify-send 'GameMode started'";
         end = "${pkgs.libnotify}/bin/notify-send 'GameMode ended'";
