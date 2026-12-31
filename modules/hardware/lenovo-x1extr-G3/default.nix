@@ -8,9 +8,10 @@ let
     modem-manager-gui
   ];
   # Extra Graphics Packages for the Lenovo TP25 hardware as installed hardware modules
+  # Hybrid: beide Pakete wieder einkommentieren
   x1egfxpkgs = with pkgs; [
-    intel-media-driver
-    libvdpau-va-gl
+    #intel-media-driver
+    #libvdpau-va-gl
   ];
 in
 {
@@ -50,6 +51,7 @@ in
   hardware.graphics.enable = true;  # Before 24.11: hardware.opengl.driSupport
   hardware.graphics.enable32Bit = true;  # Before 24.11: hardware.opengl.driSupport32Bit
 
+  # Im BIOS steht „Graphics Device“ auf „Discrete Graphics“. Für Hybrid die mit „Hybrid“ markierten Zeilen wieder einkommentieren
   # Enable nvidia Optimus support and install extra hardware modules and or packages
   hardware.nvidiaOptimus.disable = false;
   hardware.graphics.extraPackages = x1egfxpkgs;
@@ -59,16 +61,17 @@ in
     open = true;
     powerManagement = {
       enable = true;
-      finegrained = true;
+      #finegrained = true; # Hybrid, braucht prime.offload
     };
-    prime = {
-      offload = {
-        enable = true;
-        enableOffloadCmd = true;
-      };
-      nvidiaBusId = "PCI:1:0:0";
-      intelBusId =  "PCI:0:2:0";
-    };
+    # Hybrid
+    #prime = {
+    #  offload = {
+    #    enable = true;
+    #    enableOffloadCmd = true;
+    #  };
+    #  nvidiaBusId = "PCI:1:0:0";
+    #  intelBusId =  "PCI:0:2:0";
+    #};
   };
   # nixpkgs.config.cudaSupport = true;
 
@@ -80,8 +83,10 @@ in
   ];
   # set the media acceleration drivers
   environment.sessionVariables = {
-    LIBVA_DRIVER_NAME = "iHD";
-    VDPAU_DRIVER = "va_gl";
+    #LIBVA_DRIVER_NAME = "iHD"; # Hybrid
+    #VDPAU_DRIVER = "va_gl"; # Hybrid
+    LIBVA_DRIVER_NAME = "nvidia";
+    VDPAU_DRIVER = "nvidia";
     vblank_mode = "0";
     __GL_SYNC_TO_VBLANK = "0";
     __GL_SHADER_DISK_CACHE=1;

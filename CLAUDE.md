@@ -15,7 +15,7 @@ Branches müssen erhalten bleiben wenn sie gemerged wurden "--no-ff"
 |------|-------|----------|-----|----------------|
 | **SPIELKISTE** | Hauptrechner / Gaming-PC | Framework Desktop | AMD (RDNA) | Lanzaboote Secure Boot, lokale KMT-VPN-VM |
 | **HAL9000** | Notebook | Lenovo ThinkPad 25 | Nvidia (Optimus) | Lanzaboote Secure Boot, CPU-Undervolting, NFC-Reader, Autorandr/EDID |
-| **BFG9000** | Arbeitslaptop | Lenovo X1 Extreme G3 | Nvidia (Optimus, open) | Lanzaboote Secure Boot, LUKS mit TPM, 4K-Skalierung, Ferdium GPU-Workaround, kein Hamradio, lokale KMT-VPN-VM |
+| **BFG9000** | Arbeitslaptop | Lenovo X1 Extreme G3 | Nvidia (nur diskret, open) | Lanzaboote Secure Boot, LUKS mit TPM, 4K-Skalierung, Ferdium GPU-Workaround, kein Hamradio, lokale KMT-VPN-VM |
 | **datengrab** | Heimserver (WIP) | — | — | ZFS, Plex/Jellyfin/*arr, noch nicht in flake.nix |
 
 ## Architektur
@@ -722,6 +722,30 @@ kennt jeden Host mit disko-Layout automatisch, die Zielplatten kommen aus
 `disko.devices.disk`. Weil diese über `by-id` benannt sind, bricht das Skript auf der falschen
 Maschine ab. Die Schlüssel für Secure Boot erzeugt der erste Start, eingetragen werden sie
 beim zweiten. Erst danach darf `disk-unlock-enroll` laufen, sonst passt PCR 7 nicht.
+
+### Grafik auf BFG9000: nur diskret
+
+Im BIOS steht „Graphics Device“ auf „Discrete Graphics“, die Intel-Grafik ist damit aus. Der
+Hybrid-Teil in `modules/hardware/lenovo-x1extr-G3/default.nix` (PRIME-Offload, `finegrained`,
+Intel-Videotreiber) ist auskommentiert und mit „Hybrid“ markiert. Wer im BIOS zurückstellt,
+kommentiert diese Zeilen wieder ein und entfernt die beiden `nvidia`-Werte für
+`LIBVA_DRIVER_NAME` und `VDPAU_DRIVER`. Mit `iHD` gibt es im diskreten Betrieb keine
+Videobeschleunigung (`vainfo` bricht ab).
+
+Am 2026-12-31 gemessen:
+
+| | Hybrid | Diskret |
+|---|--------|---------|
+| glmark2 `terrain`, 4K-Vollbild auf der Nvidia | 133 FPS | 169 FPS |
+| glmark2 `desktop`, 4K-Vollbild auf der Nvidia | 233 FPS | 621 FPS |
+| Gesamtverbrauch im Leerlauf, Display 100 % | 13,2 W | 17,2 W |
+
+Im Hybrid-Betrieb wird jedes Nvidia-Bild zur Intel-Grafik kopiert, das kostet die FPS. Dafür
+schläft die Nvidia dort im Leerlauf. „Total Graphics Memory“ (256 oder 512 MB) ändert nur die
+GTT-Aperture und machte in keinem Render-Test einen Unterschied.
+
+**Netzteil:** An 100 W USB-C drosselt der Embedded Controller im Profil „Leistung“ CPU und Intel-Grafik
+per PROCHOT (800 und 350 MHz). Mit dem großen Netzteil passiert das nicht.
 
 ### Auto-ESP-Resync nach GC (`bootloaderResyncAfterGc`) — UNTESTED
 
