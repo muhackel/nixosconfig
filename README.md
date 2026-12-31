@@ -31,7 +31,7 @@ nixosconfig/
 |-------|--------|--------------|
 | nixpkgs | `nixos-unstable` | Rolling-Release Paketbasis |
 | home-manager | `nix-community/home-manager` | User-Konfiguration (follows nixpkgs) |
-| lanzaboote | `nix-community/lanzaboote` v1.2.0 | Secure Boot (nur SPIELKISTE, follows nixpkgs) |
+| lanzaboote | `nix-community/lanzaboote` v1.2.0 | Secure Boot (SPIELKISTE und HAL9000, follows nixpkgs) |
 | plasma-manager | `nix-community/plasma-manager` | Deklarative Plasma-Konfiguration (follows nixpkgs, home-manager) |
 | kwin-xmonad-lite | `muhackel/kwin-xmonad-lite` | KWin-Layout-Controller (follows nixpkgs, home-manager, plasma-manager) |
 | codexbar-plasma-nix | `github:muhackel/codexbar-plasma-nix` | Plasma-6-Widget und Laufzeitabhängigkeiten via `overlays.default` |
@@ -44,7 +44,7 @@ nixosconfig/
 | Host | Rolle | Hardware | GPU | Besonderheiten |
 |------|-------|----------|-----|----------------|
 | **SPIELKISTE** | Hauptrechner / Gaming-PC | Framework Desktop | AMD (RDNA) | Lanzaboote Secure Boot, LACT GPU-Tuning, lokale KMT-VPN-VM |
-| **HAL9000** | Notebook | Lenovo ThinkPad 25 | Nvidia (Optimus) | CPU-Undervolting, NFC-Reader, Autorandr/EDID |
+| **HAL9000** | Notebook | Lenovo ThinkPad 25 | Nvidia (Optimus) | Lanzaboote Secure Boot, CPU-Undervolting, NFC-Reader, Autorandr/EDID |
 | **BFG9000** | Arbeitslaptop | Lenovo X1 Extreme G3 | Nvidia (Optimus, open) | 4K-Skalierung, kein Hamradio, lokale KMT-VPN-VM |
 | **datengrab** | Heimserver (WIP) | — | — | ZFS, noch nicht in `flake.nix` |
 
