@@ -14,7 +14,7 @@ Branches müssen erhalten bleiben wenn sie gemerged wurden "--no-ff"
 | Host | Rolle | Hardware | GPU | Besonderheiten |
 |------|-------|----------|-----|----------------|
 | **SPIELKISTE** | Hauptrechner / Gaming-PC | Framework Desktop | AMD (RDNA) | Lanzaboote Secure Boot, lokale KMT-VPN-VM |
-| **HAL9000** | Notebook | Lenovo ThinkPad 25 | Nvidia (Optimus) | CPU-Undervolting, NFC-Reader, Autorandr/EDID |
+| **HAL9000** | Notebook | Lenovo ThinkPad 25 | Nvidia (Optimus) | Lanzaboote Secure Boot, CPU-Undervolting, NFC-Reader, Autorandr/EDID |
 | **BFG9000** | Arbeitslaptop | Lenovo X1 Extreme G3 | Nvidia (Optimus, open) | Lanzaboote Secure Boot, LUKS mit TPM, 4K-Skalierung, Ferdium GPU-Workaround, kein Hamradio, lokale KMT-VPN-VM |
 | **datengrab** | Heimserver (WIP) | — | — | ZFS, Plex/Jellyfin/*arr, noch nicht in flake.nix |
 
@@ -500,6 +500,45 @@ Beide Inputs zeigen auf `https://flakehub.com/f/nix-community/<projekt>/*`. Dami
 `nix flake update` immer das neueste Release, nie den Entwicklungsstand. Bei Lanzaboote ist
 das Absicht, weil es den Bootloader von SPIELKISTE betrifft.
 
+### Secure Boot über Lanzaboote
+
+`flake.nix` definiert zwei Modullisten für `extraModules`:
+
+| Liste | Host | Inhalt |
+|-------|------|--------|
+| `secureBoot` | SPIELKISTE | Lanzaboote statt systemd-boot, Schlüssel unter `/var/lib/sbctl` von Hand angelegt |
+| `secureBootAutoKeys` | HAL9000, BFG9000 | dazu `autoGenerateKeys` und `autoEnrollKeys` |
+
+Mit `secureBootAutoKeys` entstehen die Schlüssel beim ersten `switch` und liegen danach unter
+`/boot/loader/keys/auto`. systemd-boot trägt sie ein, sobald die Firmware im Setup Mode ist.
+Es zählt dabei herunter, ein Tastendruck bricht ab.
+
+**Setup Mode auf ThinkPads:** F1, Security → Secure Boot, „Enabled“, dann „Reset to Setup
+Mode“, F10. Nicht „Clear All Secure Boot Keys“, das löscht auch die Sperrliste (dbx).
+
+**`includeMicrosoftKeys` nie abschalten** (Default `true`). Auf ThinkPads ist Firmware wie das
+Option-ROM der GPU mit Microsoft-Schlüsseln signiert, ohne sie kann das Gerät unbrauchbar
+werden ([ArchWiki](https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot)).
+
+**HAL9000 nur noch mit Lanzaboote bauen.** Eine Generation aus einem Stand davor ist nicht
+signiert und startet bei aktivem Secure Boot nicht. Ausweg: Secure Boot im BIOS ausschalten.
+
+**Memtest86+ und netboot.xyz** signiert `modules/hardware/secure-boot`. Die Schalter
+`boot.loader.systemd-boot.{memtest86,netbootxyz}.enable` wirken nur mit systemd-boot,
+Lanzaboote ignoriert sie. Das Modul hüllt deshalb `boot.lanzaboote.package` (`lzbt`) ein und
+legt beide Programme nach jedem Lauf signiert samt Menüeintrag auf die ESP: bei `switch`, beim
+ersten Erzeugen der Schlüssel und beim ESP-Resync nach dem GC. Der VM-Test
+`checks.x86_64-linux.secure-boot-tools` startet Memtest86+ mit aktivem Secure Boot.
+Die EDK2-Shell fehlt mit Absicht: Signiert wäre sie ein Werkzeug für jeden mit Zugang zum
+Bootmenü. netboot.xyz selbst startet, die Kernel von dort prüft die Firmware aber ebenfalls,
+unsignierte Installer brauchen also weiterhin ausgeschaltetes Secure Boot.
+
+Beim ersten `switch` kann `fwupd-efi.service` scheitern, weil er vor
+`generate-sb-keys.service` signieren will. Ein Neustart des Dienstes genügt.
+
+Am 2026-12-31 auf HAL9000 geprüft: `bootctl status` meldet „Secure Boot: enabled (user)“,
+die Nvidia- und NFC-Module laden, die dbx blieb erhalten (`20260707`).
+
 ### Overlays
 
 Aktive lokale Overlays werden in `configuration.nix` (`usedOverlays`) mit Inline-Kommentar zum
@@ -653,7 +692,7 @@ Copy-on-Write-Dateisystem aus.
 | `modules/hardware/lenovo-x1extr-G3/disko.nix` | Layout: 2 GB ESP auf SSD 1, LVM gestript über beide SSDs, darauf ein LUKS2 mit ext4 |
 | `modules/hardware/lenovo-x1extr-G3/hibernate.nix` | 64 GB `/swapfile`, Standby geht nach einer Stunde in Hibernate |
 | `modules/hardware/disk-unlock/` | `local.diskUnlock` (alle Hosts, ab Werk aus) und der Befehl `disk-unlock-enroll` |
-| `flake.nix` | `secureBoot` (SPIELKISTE und BFG9000), dazu `autoGenerateKeys`/`autoEnrollKeys` nur auf BFG9000 |
+| `flake.nix` | `secureBootAutoKeys`, das disko-Modul und die Entsperrmethode `tpm2-pin` |
 | `packages/autosetup/` | `nix run .#autosetup -- HOST`: Neuinstallation vom Stick |
 | `tests/disk-unlock.nix`, `tests/autosetup.nix` | VM-Tests (simuliertes TPM, Ablauf von autosetup), laufen in `nix flake check` mit |
 
@@ -668,8 +707,8 @@ per `dd`, der dauert deshalb länger.
 stehen nie in der Flake (Repo öffentlich, Store für alle lokalen Nutzer lesbar). Nach der
 Installation und nach jedem Methodenwechsel einmal `sudo disk-unlock-enroll` ausführen,
 `--status` zeigt die Keyslots. Die Passphrase bleibt immer als Notzugang, ohne sie bricht der
-Befehl ab. Ein BIOS-Update oder neue Secure-Boot-Schlüssel können PCR 7 ändern: mit
-Passphrase booten und den Befehl erneut ausführen.
+Befehl ab. Neue Secure-Boot-Schlüssel und Updates der Sperrliste (dbx) über `fwupdmgr` ändern
+PCR 7, ein BIOS-Update kann es ändern: mit Passphrase booten und den Befehl erneut ausführen.
 
 **`tpm2-measure-pcr=yes` nicht entfernen.** Ohne die Option übernimmt das
 libcryptsetup-Plugin, und das fragt nach einer falschen PIN endlos weiter. So wechselt

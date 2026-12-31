@@ -111,6 +111,17 @@
             pkiBundle = "/var/lib/sbctl";
           };
         }
+        (import ./modules/hardware/secure-boot { inherit lanzaboote; })
+      ];
+
+      # Schlüssel entstehen beim ersten Start und werden eingetragen, sobald die
+      # Firmware im Setup Mode ist. Microsoft-Schlüssel bleiben drin (Option-ROMs).
+      secureBootAutoKeys = secureBoot ++ [
+        { boot.lanzaboote = {
+            autoGenerateKeys.enable = true;
+            autoEnrollKeys.enable   = true;
+          };
+        }
       ];
 
     in {
@@ -123,6 +134,7 @@
             plasmaManager   = true;
             kwinXmonadLite  = true;
           };
+          extraModules = secureBootAutoKeys;
         };
 
         SPIELKISTE = myLib.mkHost {
@@ -140,15 +152,9 @@
             kmtVpnVm = true;
             thinkpadBattery = true;
           };
-          extraModules = secureBoot ++ [
+          extraModules = secureBootAutoKeys ++ [
             disko.nixosModules.disko
-            { # Schlüssel entstehen beim ersten Start und werden eingetragen, sobald die
-              # Firmware im Setup Mode ist. Microsoft-Schlüssel bleiben drin (Option-ROMs).
-              boot.lanzaboote = {
-                autoGenerateKeys.enable = true;
-                autoEnrollKeys.enable   = true;
-              };
-              local.diskUnlock = {
+            { local.diskUnlock = {
                 enable = true;
                 method = "tpm2-pin";
               };
@@ -171,6 +177,10 @@
       checks.x86_64-linux = {
         autosetup = import ./tests/autosetup.nix {
           pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        };
+        secure-boot-tools = import ./tests/secure-boot-tools.nix {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          inherit lanzaboote;
         };
         HAL9000    = self.nixosConfigurations.HAL9000.config.system.build.toplevel;
         SPIELKISTE = self.nixosConfigurations.SPIELKISTE.config.system.build.toplevel;

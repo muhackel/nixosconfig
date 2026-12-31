@@ -32,7 +32,7 @@ nixosconfig/
 |-------|--------|--------------|
 | nixpkgs | `nixos-unstable` | Rolling-Release Paketbasis |
 | home-manager | `nix-community/home-manager` | User-Konfiguration (follows nixpkgs) |
-| lanzaboote | `nix-community/lanzaboote` über FlakeHub, neuestes Release | Secure Boot (SPIELKISTE und BFG9000, follows nixpkgs) |
+| lanzaboote | `nix-community/lanzaboote` über FlakeHub, neuestes Release | Secure Boot (alle Desktop-Hosts, follows nixpkgs) |
 | disko | `nix-community/disko` über FlakeHub, neuestes Release | Plattenlayout (nur BFG9000, follows nixpkgs) |
 | plasma-manager | `nix-community/plasma-manager` | Deklarative Plasma-Konfiguration (follows nixpkgs, home-manager) |
 | kwin-xmonad-lite | `muhackel/kwin-xmonad-lite` | KWin-Layout-Controller (follows nixpkgs, home-manager, plasma-manager) |
@@ -46,7 +46,7 @@ nixosconfig/
 | Host | Rolle | Hardware | GPU | Besonderheiten |
 |------|-------|----------|-----|----------------|
 | **SPIELKISTE** | Hauptrechner / Gaming-PC | Framework Desktop | AMD (RDNA) | Lanzaboote Secure Boot, LACT GPU-Tuning, lokale KMT-VPN-VM |
-| **HAL9000** | Notebook | Lenovo ThinkPad 25 | Nvidia (Optimus) | CPU-Undervolting, NFC-Reader, Autorandr/EDID |
+| **HAL9000** | Notebook | Lenovo ThinkPad 25 | Nvidia (Optimus) | Lanzaboote Secure Boot, CPU-Undervolting, NFC-Reader, Autorandr/EDID |
 | **BFG9000** | Arbeitslaptop | Lenovo X1 Extreme G3 | Nvidia (Optimus, open) | Lanzaboote Secure Boot, LUKS mit TPM, 4K-Skalierung, kein Hamradio, lokale KMT-VPN-VM |
 | **datengrab** | Heimserver (WIP) | — | — | ZFS, noch nicht in `flake.nix` |
 
@@ -163,7 +163,8 @@ prüft den verwalteten Aus-Zustand einschließlich Plugin-Flag und Tastenkürzel
 
 Geht für Hosts mit disko-Layout, aktuell nur BFG9000. **Löscht alle Platten des Hosts.**
 
-1. Im BIOS Secure Boot in den Setup Mode versetzen, den Schalter auf „On“ lassen.
+1. Im BIOS (F1) unter Security → Secure Boot „Enabled“ und „Reset to Setup Mode“ wählen.
+   Nicht „Clear All Secure Boot Keys“, das löscht auch die Sperrliste.
 2. NixOS-Stick booten, Netzwerk verbinden.
 3. Prüfen und installieren:
 
@@ -178,8 +179,11 @@ sudo -E nix run "$FLAKE" -- BFG9000      # fragt Hostname und Passphrase ab
 `?lfs=1` ist nötig, sonst fehlen die LFS-Dateien. Ein anderer Branch geht mit `&ref=BRANCH`
 hinter `lfs=1`.
 
-4. Zweimal neu starten, mit `bootctl status` Secure Boot prüfen, dann
-   `sudo disk-unlock-enroll` ausführen und die PIN festlegen.
+4. Zweimal neu starten. Beim zweiten Mal zählt systemd-boot vor dem Eintragen der Schlüssel
+   herunter, dabei keine Taste drücken. `bootctl status` muss „Secure Boot: enabled“ melden.
+5. `fwupdmgr get-updates` prüfen und Updates zuerst einspielen, ein dbx-Update macht die
+   TPM-Bindung sonst wieder ungültig.
+6. `sudo disk-unlock-enroll` ausführen und die PIN festlegen.
 
 ## Designentscheidungen
 

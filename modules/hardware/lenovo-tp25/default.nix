@@ -29,6 +29,8 @@ in
   # Additional Kernel Modules for the system
   boot.kernelModules = [ "kvm-intel" "vfio_pci" "vfio" "vfio_iommu_type1" ];
   boot.extraModulePackages = [ ];
+  # DMA-Schutz: nixpkgs baut den Kernel ohne INTEL_IOMMU_DEFAULT_ON
+  boot.kernelParams = [ "intel_iommu=on" ];
   #boot.zfs.allowHibernation = true;
 
 
