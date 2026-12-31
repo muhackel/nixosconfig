@@ -1,5 +1,38 @@
 { config, lib, pkgs, ... }:
 
+let
+  # Der Treiber setzt den Modus zurück, sobald sich der Prozess beendet, der ihn gesetzt hat
+  nvidiaMaxPerformance = pkgs.writers.writePython3 "nvidia-max-performance" { } ''
+    import ctypes
+    import signal
+    import sys
+
+
+    class PowerMizerModes(ctypes.Structure):
+        _fields_ = [
+            ("currentMode", ctypes.c_uint),
+            ("mode", ctypes.c_uint),
+            ("supportedPowerMizerModes", ctypes.c_uint),
+        ]
+
+
+    nvml = ctypes.CDLL("/run/opengl-driver/lib/libnvidia-ml.so.1")
+    nvml.nvmlErrorString.restype = ctypes.c_char_p
+
+
+    def check(rc):
+        if rc:
+            sys.exit(nvml.nvmlErrorString(rc).decode())
+
+
+    gpu = ctypes.c_void_p()
+    check(nvml.nvmlInit_v2())
+    check(nvml.nvmlDeviceGetHandleByIndex_v2(0, ctypes.byref(gpu)))
+    modes = PowerMizerModes(mode=1)
+    check(nvml.nvmlDeviceSetPowerMizerMode_v1(gpu, ctypes.byref(modes)))
+    signal.pause()
+  '';
+in
 {
   imports = [
     ../../hardware/lenovo-x1extr-G3
@@ -27,19 +60,31 @@
       general = {
         renice = 10;
         #igpu_desiredgov = "performance"; # Hybrid
-        igpu_power_threshold = -1;
+        igpu_power_threshold = 10000; # schaltet die Intel-Prüfung ab, das dokumentierte -1 wirkt nicht
       };
-      # GPU-Teil läuft nicht: gpu_device zeigt ins Leere, nvidia-settings fehlt im Dienst
+      # Greift nicht: gpuclockctl beendet sich sofort. Stattdessen nvidia-max-performance.service über start/end
       #gpu = {
       #  apply_gpu_optimisations = "accept-responsibility";
       #  gpu_device = 2;
       #  nv_powermizer_mode = 1;
       #};
       custom = {
-        start = "${pkgs.libnotify}/bin/notify-send 'GameMode started'";
-        end = "${pkgs.libnotify}/bin/notify-send 'GameMode ended'";
+        start = [
+          "${pkgs.systemd}/bin/systemctl --user start nvidia-max-performance.service"
+          "${pkgs.libnotify}/bin/notify-send 'GameMode started'"
+        ];
+        end = [
+          "${pkgs.systemd}/bin/systemctl --user stop nvidia-max-performance.service"
+          "${pkgs.libnotify}/bin/notify-send 'GameMode ended'"
+        ];
       };
     };
+  };
+  systemd.user.services.nvidia-max-performance = {
+    description = "Nvidia-Leistungsmodus, solange GameMode aktiv ist";
+    bindsTo = [ "gamemoded.service" ];
+    after = [ "gamemoded.service" ];
+    serviceConfig.ExecStart = nvidiaMaxPerformance;
   };
 
   networking = {
