@@ -22,7 +22,7 @@ nixosconfig/
 │   ├── software/          # Feature-Module (Applications, Display, etc.)
 │   └── user/              # User-Konfiguration + Home Manager
 ├── overlays/              # Paket-Overlays
-├── tests/                 # VM-Tests für `nix flake check`
+├── tests/                 # VM-Tests, einzeln mit `nix build .#tests.<name>`
 └── packages/              # Eigene Paket-Definitionen
 ```
 
@@ -158,6 +158,15 @@ nix flake check
 Die Checks bauen die `system.build.toplevel`-Derivation jedes Hosts. Der zusätzliche
 Check `kwinXmonadLite-disabled` wertet HAL9000 mit abgeschaltetem Controller aus und
 prüft den verwalteten Aus-Zustand einschließlich Plugin-Flag und Tastenkürzeln.
+
+Die VM-Tests laufen dabei nicht mit. Nach Änderungen an Secure Boot, Entsperren oder
+`autosetup`, auch nach Updates von Lanzaboote oder disko, einzeln starten:
+
+```bash
+nix build .#tests.secure-boot-tools
+nix build .#tests.disk-unlock
+nix build .#tests.autosetup
+```
 
 ### Host vom Stick neu installieren
 

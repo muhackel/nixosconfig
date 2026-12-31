@@ -174,22 +174,25 @@
             (lib.filterAttrs (_: host: host.options ? disko) self.nixosConfigurations);
         };
 
-      checks.x86_64-linux = {
+      # VM-Tests, absichtlich nicht in `checks`: nix build .#tests.<name>
+      legacyPackages.x86_64-linux.tests = {
         autosetup = import ./tests/autosetup.nix {
           pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        };
+        disk-unlock = import ./tests/disk-unlock.nix {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          inherit disko;
         };
         secure-boot-tools = import ./tests/secure-boot-tools.nix {
           pkgs = nixpkgs.legacyPackages.x86_64-linux;
           inherit lanzaboote;
         };
+      };
+
+      checks.x86_64-linux = {
         HAL9000    = self.nixosConfigurations.HAL9000.config.system.build.toplevel;
         SPIELKISTE = self.nixosConfigurations.SPIELKISTE.config.system.build.toplevel;
         BFG9000    = self.nixosConfigurations.BFG9000.config.system.build.toplevel;
-
-        disk-unlock = import ./tests/disk-unlock.nix {
-          pkgs = nixpkgs.legacyPackages.x86_64-linux;
-          inherit disko;
-        };
 
         kwinXmonadLite-disabled =
           let
