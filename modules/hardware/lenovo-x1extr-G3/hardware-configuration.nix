@@ -13,27 +13,7 @@
   boot.kernelModules = [ "kvm-intel" ];
   boot.extraModulePackages = [ ];
 
-  fileSystems."/" =
-    { device = "zroot/root";
-      fsType = "zfs";
-    };
-
-  fileSystems."/boot" =
-    { device = "/dev/disk/by-uuid/C49A-3B2E";
-      fsType = "vfat";
-      options = [ "fmask=0022" "dmask=0022" ];
-    };
-
-  fileSystems."/boot.bak" =
-    { device = "/dev/disk/by-uuid/C544-43DE";
-      fsType = "vfat";
-      options = [ "fmask=0022" "dmask=0022" ];
-    };
-
-  swapDevices =
-    [ { device = "/dev/disk/by-uuid/c588eef7-a7ac-4bfe-89ce-96b0724d0d7d"; }
-      { device = "/dev/disk/by-uuid/fb271ede-aff9-4fb4-b4b6-058638d68936"; }
-    ];
+  # fileSystems und Swap: disko.nix und hibernate.nix
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;

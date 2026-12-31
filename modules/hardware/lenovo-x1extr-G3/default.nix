@@ -17,21 +17,17 @@ in
   imports = [
     ./boot.nix
     ./boot-x1e.nix
+    ./disko.nix
     ./hardware-configuration.nix
+    ./hibernate.nix
     ./powermgmt.nix
   ];
-  # Additional filesystems supported by the system
-  #boot.supportedFilesystems = [ "zfs" ];
-  # ARC auf 2 GiB begrenzen: Pool ist ein NVMe-Stripe, ARC hält nur noch Metadaten
-  # (primarycache=metadata liegt als Pool-Property auf zroot, nicht hier).
-  boot.kernelParams = [ "zfs.zfs_arc_max=2147483648" ];
   # Additional Kernel Modules for the initrd (available during boot)
   boot.initrd.kernelModules = [ "vfio_pci" "vfio" "vfio_iommu_type1" ];
   boot.initrd.availableKernelModules = [ "xhci_pci" "nvme" "usbhid" "usb_storage" "sd_mod"];
   # Additional Kernel Modules for the system
   boot.kernelModules = [ "kvm-intel" "vfio_pci" "vfio" "vfio_iommu_type1" ];
   boot.extraModulePackages = [ ];
-  #boot.zfs.allowHibernation = true;
 
 
   location.provider = "manual";

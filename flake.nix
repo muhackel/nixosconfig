@@ -63,7 +63,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     lanzaboote = {
-      url = "github:nix-community/lanzaboote/v1.2.0";
+      url = "https://flakehub.com/f/nix-community/lanzaboote/*";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # Deklaratives Plattenlayout, aktuell nur BFG9000
+    disko = {
+      url = "https://flakehub.com/f/nix-community/disko/*";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     #claude-desktop = {
@@ -73,7 +78,7 @@
     # flake-utils.url = "github:numtide/flake-utils";  # for future use (multi-arch outputs etc.)
   };
 
-  outputs = { self, nixpkgs, home-manager, lanzaboote, plasma-manager, kwin-xmonad-lite, codexbar-plasma-nix, llm-agents, nix-flatpak, tether, ... }:
+  outputs = { self, nixpkgs, home-manager, lanzaboote, disko, plasma-manager, kwin-xmonad-lite, codexbar-plasma-nix, llm-agents, nix-flatpak, tether, ... }:
     let
       lib    = nixpkgs.lib;
       myLib  = import ./lib { inherit lib home-manager plasma-manager kwin-xmonad-lite codexbar-plasma-nix llm-agents nix-flatpak tether self; };
@@ -97,6 +102,17 @@
         bootloaderResyncAfterGc = true;
       };
 
+      # ── Secure Boot über Lanzaboote ──
+      secureBoot = [
+        lanzaboote.nixosModules.lanzaboote
+        { boot.loader.systemd-boot.enable = lib.mkForce false;
+          boot.lanzaboote = {
+            enable    = true;
+            pkiBundle = "/var/lib/sbctl";
+          };
+        }
+      ];
+
     in {
       nixosConfigurations = {
 
@@ -114,15 +130,7 @@
           features     = commonFeatures // {
             kmtVpnVm = true;
           };
-          extraModules = [
-            lanzaboote.nixosModules.lanzaboote
-            { boot.loader.systemd-boot.enable = lib.mkForce false;
-              boot.lanzaboote = {
-                enable    = true;
-                pkiBundle = "/var/lib/sbctl";
-              };
-            }
-          ];
+          extraModules = secureBoot;
         };
 
         BFG9000 = myLib.mkHost {
@@ -132,14 +140,46 @@
             kmtVpnVm = true;
             thinkpadBattery = true;
           };
+          extraModules = secureBoot ++ [
+            disko.nixosModules.disko
+            { # Schlüssel entstehen beim ersten Start und werden eingetragen, sobald die
+              # Firmware im Setup Mode ist. Microsoft-Schlüssel bleiben drin (Option-ROMs).
+              boot.lanzaboote = {
+                autoGenerateKeys.enable = true;
+                autoEnrollKeys.enable   = true;
+              };
+              local.diskUnlock = {
+                enable = true;
+                method = "tpm2-pin";
+              };
+            }
+          ];
         };
 
       };
 
+      # Neuinstallation vom Stick, siehe README
+      packages.x86_64-linux.autosetup =
+        nixpkgs.legacyPackages.x86_64-linux.callPackage ./packages/autosetup {
+          disko = disko.packages.x86_64-linux.disko;
+          flake = self;
+          hosts = lib.mapAttrs
+            (_: host: map (disk: disk.device) (lib.attrValues host.config.disko.devices.disk))
+            (lib.filterAttrs (_: host: host.options ? disko) self.nixosConfigurations);
+        };
+
       checks.x86_64-linux = {
+        autosetup = import ./tests/autosetup.nix {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        };
         HAL9000    = self.nixosConfigurations.HAL9000.config.system.build.toplevel;
         SPIELKISTE = self.nixosConfigurations.SPIELKISTE.config.system.build.toplevel;
         BFG9000    = self.nixosConfigurations.BFG9000.config.system.build.toplevel;
+
+        disk-unlock = import ./tests/disk-unlock.nix {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          inherit disko;
+        };
 
         kwinXmonadLite-disabled =
           let

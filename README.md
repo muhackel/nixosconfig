@@ -22,6 +22,7 @@ nixosconfig/
 │   ├── software/          # Feature-Module (Applications, Display, etc.)
 │   └── user/              # User-Konfiguration + Home Manager
 ├── overlays/              # Paket-Overlays
+├── tests/                 # VM-Tests für `nix flake check`
 └── packages/              # Eigene Paket-Definitionen
 ```
 
@@ -31,7 +32,8 @@ nixosconfig/
 |-------|--------|--------------|
 | nixpkgs | `nixos-unstable` | Rolling-Release Paketbasis |
 | home-manager | `nix-community/home-manager` | User-Konfiguration (follows nixpkgs) |
-| lanzaboote | `nix-community/lanzaboote` v1.2.0 | Secure Boot (nur SPIELKISTE, follows nixpkgs) |
+| lanzaboote | `nix-community/lanzaboote` über FlakeHub, neuestes Release | Secure Boot (SPIELKISTE und BFG9000, follows nixpkgs) |
+| disko | `nix-community/disko` über FlakeHub, neuestes Release | Plattenlayout (nur BFG9000, follows nixpkgs) |
 | plasma-manager | `nix-community/plasma-manager` | Deklarative Plasma-Konfiguration (follows nixpkgs, home-manager) |
 | kwin-xmonad-lite | `muhackel/kwin-xmonad-lite` | KWin-Layout-Controller (follows nixpkgs, home-manager, plasma-manager) |
 | codexbar-plasma-nix | `github:muhackel/codexbar-plasma-nix` | Plasma-6-Widget und Laufzeitabhängigkeiten via `overlays.default` |
@@ -45,7 +47,7 @@ nixosconfig/
 |------|-------|----------|-----|----------------|
 | **SPIELKISTE** | Hauptrechner / Gaming-PC | Framework Desktop | AMD (RDNA) | Lanzaboote Secure Boot, LACT GPU-Tuning, lokale KMT-VPN-VM |
 | **HAL9000** | Notebook | Lenovo ThinkPad 25 | Nvidia (Optimus) | CPU-Undervolting, NFC-Reader, Autorandr/EDID |
-| **BFG9000** | Arbeitslaptop | Lenovo X1 Extreme G3 | Nvidia (Optimus, open) | 4K-Skalierung, kein Hamradio, lokale KMT-VPN-VM |
+| **BFG9000** | Arbeitslaptop | Lenovo X1 Extreme G3 | Nvidia (Optimus, open) | Lanzaboote Secure Boot, LUKS mit TPM, 4K-Skalierung, kein Hamradio, lokale KMT-VPN-VM |
 | **datengrab** | Heimserver (WIP) | — | — | ZFS, noch nicht in `flake.nix` |
 
 ## Feature-Flags
@@ -157,6 +159,28 @@ Die Checks bauen die `system.build.toplevel`-Derivation jedes Hosts. Der zusätz
 Check `kwinXmonadLite-disabled` wertet HAL9000 mit abgeschaltetem Controller aus und
 prüft den verwalteten Aus-Zustand einschließlich Plugin-Flag und Tastenkürzeln.
 
+### Host vom Stick neu installieren
+
+Geht für Hosts mit disko-Layout, aktuell nur BFG9000. **Löscht alle Platten des Hosts.**
+
+1. Im BIOS Secure Boot in den Setup Mode versetzen, den Schalter auf „On“ lassen.
+2. NixOS-Stick booten, Netzwerk verbinden.
+3. Prüfen und installieren:
+
+```bash
+export NIX_CONFIG="experimental-features = nix-command flakes
+accept-flake-config = true"
+FLAKE='git+https://github.com/muhackel/nixosconfig?lfs=1#autosetup'
+nix run "$FLAKE" -- --check BFG9000      # verändert nichts
+sudo -E nix run "$FLAKE" -- BFG9000      # fragt Hostname und Passphrase ab
+```
+
+`?lfs=1` ist nötig, sonst fehlen die LFS-Dateien. Ein anderer Branch geht mit `&ref=BRANCH`
+hinter `lfs=1`.
+
+4. Zweimal neu starten, mit `bootctl status` Secure Boot prüfen, dann
+   `sudo disk-unlock-enroll` ausführen und die PIN festlegen.
+
 ## Designentscheidungen
 
 ### hostId `DEADBEEF`
@@ -205,6 +229,7 @@ HAL9000 und BFG9000 übernehmen die Einstellung beim nächsten Rebuild.
 | **crossover** | Wine-basierter Windows-Runner (für Gaming) |
 | **gns3extras** | Symlink-Manager für GNS3-Pfade |
 | **configtool** | BKM Micronic ConfigTool 2.0.1 (Nuitka-Onefile, zur Build-Zeit entpackt) |
+| **autosetup** | Neuinstallation eines Hosts vom Stick, Aufruf über `nix run .#autosetup` |
 | **ts3-legacy** | TeamSpeak 3.6.2 aus gepinntem nixos-25.11 mit bewusst akzeptierter EOL-Qt5-WebEngine |
 
 `ts3-legacy` wird wie die anderen eigenen Pakete per `pkgs.callPackage` eingebunden;

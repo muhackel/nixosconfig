@@ -64,6 +64,25 @@
         "type": "github"
       }
     },
+    "disko": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1768916804,
+        "narHash": "sha256-mdQZYN8bOK5T4/i1d0HXcBp1id2h8a1YxlH0MeDMXVg=",
+        "rev": "6d224fe8309f5855cafbd418f48c55b18eec2da1",
+        "revCount": 1311,
+        "type": "tarball",
+        "url": "https://api.flakehub.com/f/pinned/nix-community/disko/1.13.0/019bdba9-f1ea-7693-afdb-10e0e857365a/source.tar.gz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://flakehub.com/f/nix-community/disko/%2A"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -159,16 +178,14 @@
       "locked": {
         "lastModified": 1790423250,
         "narHash": "sha256-sr4Kfp6yaXUeyKL6n0Y8/ElcR3momIRC20HFc+LF22s=",
-        "owner": "nix-community",
-        "repo": "lanzaboote",
         "rev": "c1c5edd31802d181c8aa2c71588995d93425d650",
-        "type": "github"
+        "revCount": 1116,
+        "type": "tarball",
+        "url": "https://api.flakehub.com/f/pinned/nix-community/lanzaboote/1.2.0/01a0ddac-8f02-7a21-ace4-9dd6ec999dc2/source.tar.gz"
       },
       "original": {
-        "owner": "nix-community",
-        "ref": "v1.2.0",
-        "repo": "lanzaboote",
-        "type": "github"
+        "type": "tarball",
+        "url": "https://flakehub.com/f/nix-community/lanzaboote/%2A"
       }
     },
     "llm-agents": {
@@ -286,6 +303,7 @@
     "root": {
       "inputs": {
         "codexbar-plasma-nix": "codexbar-plasma-nix",
+        "disko": "disko",
         "home-manager": "home-manager",
         "kwin-xmonad-lite": "kwin-xmonad-lite",
         "lanzaboote": "lanzaboote",
