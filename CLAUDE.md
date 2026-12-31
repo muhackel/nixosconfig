@@ -747,7 +747,7 @@ GTT-Aperture und machte in keinem Render-Test einen Unterschied.
 **Leistungsmodus beim Spielen:** GameMode startet `nvidia-max-performance.service` (User) über
 `custom.start` und stoppt ihn über `custom.end`. Der Dienst setzt per NVML den PowerMizer-Modus 1
 und bleibt laufen, weil der Treiber (620.85.02) den Modus zurücksetzt, sobald sich der Prozess
-beendet. Der `gpu`-Block von GameMode kann deshalb nicht funktionieren, `gpuclockctl` beendet sich
+beendet. Der `gpu`-Block von GameMode ist aktiv, reicht allein aber nicht: `gpuclockctl` beendet sich
 sofort. Gemessen ohne Last: P0 mit 1035 MHz statt P8 mit 300 MHz, 12 statt 5,5 W.
 
 **Kartennummern unter `/sys/class/drm`:** `simpledrm` belegt beim Booten `card0` und gibt sie wieder

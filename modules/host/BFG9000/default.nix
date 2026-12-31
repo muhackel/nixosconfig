@@ -62,12 +62,12 @@ in
         #igpu_desiredgov = "performance"; # Hybrid
         igpu_power_threshold = 10000; # schaltet die Intel-Prüfung ab, das dokumentierte -1 wirkt nicht
       };
-      # Greift nicht: gpuclockctl beendet sich sofort. Stattdessen nvidia-max-performance.service über start/end
-      #gpu = {
-      #  apply_gpu_optimisations = "accept-responsibility";
-      #  gpu_device = 2;
-      #  nv_powermizer_mode = 1;
-      #};
+      # Der Treiber vergisst nv_powermizer_mode sofort wieder, deshalb hält ihn nvidia-max-performance.service (siehe start/end)
+      gpu = {
+        apply_gpu_optimisations = "accept-responsibility";
+        gpu_device = 1; # Nvidia, solange im BIOS „Discrete Graphics“ steht. Hybrid: 0
+        nv_powermizer_mode = 1;
+      };
       custom = {
         start = [
           "${pkgs.systemd}/bin/systemctl --user start nvidia-max-performance.service"
