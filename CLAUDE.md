@@ -20,7 +20,7 @@ Branches müssen erhalten bleiben wenn sie gemerged wurden "--no-ff"
 
 ## Architektur
 
-- **`flake.nix`** — Einstiegspunkt, definiert `nixosConfigurations` und `checks`
+- **`flake.nix`** — Einstiegspunkt, definiert `nixosConfigurations`, `checks` und die VM-Tests (`legacyPackages.x86_64-linux.tests`)
 - **`lib/default.nix`** — `mkHost`-Helper: baut Hosts aus `hostModule` + `features` + `commonModules`
 - **`configuration.nix`** — Gemeinsame Basis (Overlays, Nix-Settings, GC, SSH, etc.)
 - **`modules/options.nix`** — Feature-Flags via `lib.mkEnableOption` unter `local.features`
@@ -528,7 +528,7 @@ signiert und startet bei aktivem Secure Boot nicht. Ausweg: Secure Boot im BIOS 
 Lanzaboote ignoriert sie. Das Modul hüllt deshalb `boot.lanzaboote.package` (`lzbt`) ein und
 legt beide Programme nach jedem Lauf signiert samt Menüeintrag auf die ESP: bei `switch`, beim
 ersten Erzeugen der Schlüssel und beim ESP-Resync nach dem GC. Der VM-Test
-`checks.x86_64-linux.secure-boot-tools` startet Memtest86+ mit aktivem Secure Boot.
+`nix build .#tests.secure-boot-tools` startet Memtest86+ mit aktivem Secure Boot.
 Die EDK2-Shell fehlt mit Absicht: Signiert wäre sie ein Werkzeug für jeden mit Zugang zum
 Bootmenü. netboot.xyz selbst startet, die Kernel von dort prüft die Firmware aber ebenfalls,
 unsignierte Installer brauchen also weiterhin ausgeschaltetes Secure Boot.
@@ -694,7 +694,7 @@ Copy-on-Write-Dateisystem aus.
 | `modules/hardware/disk-unlock/` | `local.diskUnlock` (alle Hosts, ab Werk aus) und der Befehl `disk-unlock-enroll` |
 | `flake.nix` | `secureBootAutoKeys`, das disko-Modul und die Entsperrmethode `tpm2-pin` |
 | `packages/autosetup/` | `nix run .#autosetup -- HOST`: Neuinstallation vom Stick |
-| `tests/disk-unlock.nix`, `tests/autosetup.nix` | VM-Tests (simuliertes TPM, Ablauf von autosetup), laufen in `nix flake check` mit |
+| `tests/disk-unlock.nix`, `tests/autosetup.nix` | VM-Tests (simuliertes TPM, Ablauf von autosetup), Start mit `nix build .#tests.<name>` |
 
 **Fällt eine SSD aus, sind alle Daten weg.** Bewusst akzeptiert, Backup ist Pflicht.
 
@@ -738,6 +738,13 @@ manuellem `nix-collect-garbage` (das wird vom nächsten Timer-Lauf nachgezogen).
 **Status:** Eval geprüft (`nix flake check` grün), Laufzeitverhalten noch nicht verifiziert.
 Funktionstest: `sudo systemctl start nix-gc.service`, dann `journalctl -u bootloader-resync`
 + `bootctl list` prüfen.
+
+### VM-Tests nicht in `nix flake check`
+
+Die VM-Tests unter `tests/` liegen in `legacyPackages.x86_64-linux.tests` statt in `checks`.
+`nix flake check` baut die drei Hosts und soll im Alltag keine VMs starten. Nach Änderungen an
+Secure Boot, Entsperren oder `autosetup` und nach Updates von Lanzaboote oder disko den
+passenden Test mit `nix build .#tests.<name>` starten. Neue VM-Tests ebenfalls dort eintragen.
 
 ### Build-Troubleshooting
 
