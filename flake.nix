@@ -106,6 +106,7 @@
             pkiBundle = "/var/lib/sbctl";
           };
         }
+        (import ./modules/hardware/secure-boot { inherit lanzaboote; })
       ];
 
       # Schlüssel entstehen beim ersten Start und werden eingetragen, sobald die
@@ -151,6 +152,10 @@
       };
 
       checks.x86_64-linux = {
+        secure-boot-tools = import ./tests/secure-boot-tools.nix {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          inherit lanzaboote;
+        };
         HAL9000    = self.nixosConfigurations.HAL9000.config.system.build.toplevel;
         SPIELKISTE = self.nixosConfigurations.SPIELKISTE.config.system.build.toplevel;
         BFG9000    = self.nixosConfigurations.BFG9000.config.system.build.toplevel;

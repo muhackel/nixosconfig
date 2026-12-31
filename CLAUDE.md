@@ -517,6 +517,16 @@ werden ([ArchWiki](https://wiki.archlinux.org/title/Unified_Extensible_Firmware_
 **HAL9000 nur noch mit Lanzaboote bauen.** Eine Generation aus einem Stand davor ist nicht
 signiert und startet bei aktivem Secure Boot nicht. Ausweg: Secure Boot im BIOS ausschalten.
 
+**Memtest86+ und netboot.xyz** signiert `modules/hardware/secure-boot`. Die Schalter
+`boot.loader.systemd-boot.{memtest86,netbootxyz}.enable` wirken nur mit systemd-boot,
+Lanzaboote ignoriert sie. Das Modul hüllt deshalb `boot.lanzaboote.package` (`lzbt`) ein und
+legt beide Programme nach jedem Lauf signiert samt Menüeintrag auf die ESP: bei `switch`, beim
+ersten Erzeugen der Schlüssel und beim ESP-Resync nach dem GC. Der VM-Test
+`checks.x86_64-linux.secure-boot-tools` startet Memtest86+ mit aktivem Secure Boot.
+Die EDK2-Shell fehlt mit Absicht: Signiert wäre sie ein Werkzeug für jeden mit Zugang zum
+Bootmenü. netboot.xyz selbst startet, die Kernel von dort prüft die Firmware aber ebenfalls,
+unsignierte Installer brauchen also weiterhin ausgeschaltetes Secure Boot.
+
 Beim ersten `switch` kann `fwupd-efi.service` scheitern, weil er vor
 `generate-sb-keys.service` signieren will. Ein Neustart des Dienstes genügt.
 
