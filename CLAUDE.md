@@ -494,6 +494,24 @@ Ordnung: Der Daemon findet eine später gestartete Wayland-Sitzung selbst (`docs
 Notebooks sauber läuft. Laut Upstream ist der Intel 8265 nur über einen ungetesteten Workaround
 nutzbar, beim AX201 ist das WLAN währenddessen getrennt.
 
+### Tailscale (`tailscale`)
+
+Feature-Flag in `commonFeatures`, Modul `modules/software/applications/tailscale.nix`. Verbindet nur
+die Geräte untereinander, ohne Subnet Router und Exit Node. datengrab ist bewusst nicht dabei.
+
+**Anmeldung von Hand:** einmal je Gerät `sudo tailscale up`, nach einer Neuinstallation erneut. Ein
+Auth-Key gehört nicht in die Flake (Repo öffentlich). Node Keys laufen standardmäßig nach 180 Tagen
+ab, dann hilft `sudo tailscale up --force-reauth`.
+
+**`services.resolved`** schaltet das Modul für HAL9000 ein, auf SPIELKISTE und BFG9000 lief es
+bereits. Ohne resolved überschreiben NetworkManager und `tailscaled` sich gegenseitig
+`/etc/resolv.conf` ([Doku](https://tailscale.com/kb/1188/linux-dns)).
+
+**SSH** läuft über den normalen sshd. Tailscale SSH bleibt aus, es würde Port 22 im Tailnet übernehmen.
+
+**Die Firewall ist auf allen Hosts aus.** Jedes Gerät im Tailnet erreicht damit alle Dienste, die
+nicht nur auf localhost lauschen. Vor dem Freigeben an andere Personen ändern.
+
 ### Lanzaboote und disko über FlakeHub
 
 Beide Inputs zeigen auf `https://flakehub.com/f/nix-community/<projekt>/*`. Damit holt
