@@ -99,6 +99,7 @@
         sound      = true;
         artcraft   = true;
         apple      = true;
+        tailscale  = true;
         bootloaderResyncAfterGc = true;
       };
 
