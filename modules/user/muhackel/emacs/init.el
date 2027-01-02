@@ -12,7 +12,9 @@
 (custom-set-faces
  '(default ((t (:family "Hack Nerd Font" :foundry "SRC" :slant normal
                 :weight normal :height 114 :width normal)))))
-(add-to-list 'default-frame-alist '(alpha 80 80))
+;; Nicht `alpha': pgtk wendet es erst beim ersten Fokuswechsel an und dann
+;; mehrfach auf verschachtelte Widgets.
+(add-to-list 'default-frame-alist '(alpha-background . 80))
 (setopt inhibit-startup-screen t
         font-use-system-font t
         column-number-mode t

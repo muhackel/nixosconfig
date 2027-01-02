@@ -378,10 +378,21 @@ das frühere NixOS-`services.emacs`. Die Konfiguration stammt aus der `~/.emacs`
 
 | Stelle | Aufgabe |
 |--------|---------|
-| `emacs.nix` | `programs.emacs` (`emacs-gtk` plus Pakete aus nixpkgs), `services.emacs`, Wrapper `emacs` |
+| `emacs.nix` | `programs.emacs` (`emacs-pgtk` plus Pakete aus nixpkgs), `services.emacs`, Wrapper `emacs` |
 | `emacs/init.el` | Konfiguration, landet als `~/.emacs` |
 | `emacs/early-init.el` | setzt `package-user-dir` auf `~/.emacs.d/elpa-local` |
 | `emacs/lisp/` | Cisco-/IOS-Modi, als `trivialBuild` gebaut |
+
+**`emacs-pgtk` statt `emacs-gtk`.** Der X11-Build läuft über XWayland und hängt unter KWin beim
+Ziehen am Fensterrand ([GNU-Bug #80322](https://debbugs.gnu.org/cgi/bugreport.cgi?bug=80322)),
+Maximieren und Edge-Snapping gehen. Am 2027-01-02 in einem virtuellen KWin 6.8.4 mit Emacs 31.1
+gemessen: Beim Ziehen um 300 px wuchs das Fenster mit `emacs-gtk` um 12 px, mit `emacs-pgtk` um
+297 px. Emacs-Fenster über `ssh -X` sind mit pgtk nicht vorgesehen, dort `-nw` nutzen.
+
+**Transparenz über `alpha-background`, nicht `alpha`.** pgtk setzt `alpha` erst beim ersten
+Fokuswechsel und dann auf jedes verschachtelte Widget einzeln (`set_opacity_recursively` in
+`pgtkterm.c`). Aus 80 % werden so 41 % für den Textbereich (gemessen). Mit `alpha-background`
+bleiben Text, Menü- und Werkzeugleiste deckend.
 
 **Der Daemon hängt an `graphical-session.target`.** Am `default.target` startet er wegen
 `linger` schon beim Boot, ohne `DISPLAY` und `XAUTHORITY` der späteren Sitzung (so gemessen
