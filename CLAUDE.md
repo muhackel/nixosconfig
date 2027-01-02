@@ -499,9 +499,11 @@ nutzbar, beim AX201 ist das WLAN währenddessen getrennt.
 Feature-Flag in `commonFeatures`, Modul `modules/software/applications/tailscale.nix`. Verbindet nur
 die Geräte untereinander, ohne Subnet Router und Exit Node. datengrab ist bewusst nicht dabei.
 
-**Anmeldung von Hand:** einmal je Gerät `sudo tailscale up`, nach einer Neuinstallation erneut. Ein
+**Anmeldung von Hand:** einmal je Gerät `sudo tailscale up --operator=muhackel`, nach einer
+Neuinstallation erneut. Ohne `--operator` fehlte die Einstellung nach dem Login, bis
+`tailscaled-set.service` wieder lief (am 2027-01-02 auf HAL9000 und BFG9000 beobachtet). Ein
 Auth-Key gehört nicht in die Flake (Repo öffentlich). Node Keys laufen standardmäßig nach 180 Tagen
-ab, dann hilft `sudo tailscale up --force-reauth`.
+ab, dann hilft `sudo tailscale up --force-reauth --operator=muhackel`.
 
 **`services.resolved`** schaltet das Modul für HAL9000 ein, auf SPIELKISTE und BFG9000 lief es
 bereits. Ohne resolved überschreiben NetworkManager und `tailscaled` sich gegenseitig

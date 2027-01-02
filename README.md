@@ -72,7 +72,7 @@ Features werden in `modules/options.nix` deklariert und in `flake.nix` pro Host 
 | winboat | Winboat-Tools | ✓ | ✓ | ✓ |
 | artcraft | ArtCraft Launcher als User-Flatpak aus dem offiziellen OCI-Remote (Home Manager) | ✓ | ✓ | ✓ |
 | apple | iPhone (Tether), AirPlay-Empfang (UxPlay), AirPods (LibrePods) | ✓ | ✓ | ✓ |
-| tailscale | Tailscale-VPN zwischen den eigenen Geräten, Anmeldung einmal je Gerät mit `sudo tailscale up` | ✓ | ✓ | ✓ |
+| tailscale | Tailscale-VPN zwischen den eigenen Geräten, Anmeldung einmal je Gerät mit `sudo tailscale up --operator=muhackel` | ✓ | ✓ | ✓ |
 | xmonad | Xmonad X11 Desktop | ✗ | ✗ | ✗ |
 | vmwareHost | VMware Host | ✗ | ✗ | ✗ |
 
