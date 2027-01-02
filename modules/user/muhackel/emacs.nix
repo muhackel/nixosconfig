@@ -40,7 +40,9 @@ in
 {
   programs.emacs = {
     enable = true;
-    package = pkgs.emacs-gtk;
+    # Nicht emacs-gtk: der X11-Build hängt unter XWayland/KWin beim Ziehen am
+    # Fensterrand (GNU-Bug #80322).
+    package = pkgs.emacs-pgtk;
     extraPackages = epkgs: with epkgs; [
       abyss-theme
       ahungry-theme
